@@ -1,0 +1,22 @@
+{
+  "generationMethod": "Built-in image generation",
+  "usage": "Original fictional film artwork for the INDFLIXS Home hero slideshow.",
+  "assets": [
+    {
+      "path": "frontend/assets/cinematic/quiet-crown.jpg",
+      "prompt": "Use case: ads-marketing. Asset type: cinematic photographic background for a premium Indian OTT website hero carousel, landscape 16:9, 1920x1080. Create an original dramatic film still: an ancient Rajasthani palace corridor and courtyard at blue hour, warm golden lamps, a solitary adult Indian woman in an elegant dark sari seen in three-quarter rear profile on the right third, looking out toward the lit palace. Rich architectural depth, realistic sandstone, cinematic chiaroscuro, subtle atmospheric haze, anamorphic lens, natural film grain, gold and deep midnight tones. Layout requires the entire left 45 percent to be dark quiet architectural shadow for white headline overlay; the architecture and woman occupy the right. Photorealistic, premium Indian period drama mood. No text, no letters, no logos, no watermark, no borders."
+    },
+    {
+      "path": "frontend/assets/cinematic/monsoon-letter.jpg",
+      "prompt": "Use case: ads-marketing. Asset type: cinematic photographic background for a premium Indian OTT website hero carousel, landscape 16:9, 1920x1080. Original romantic Indian film still: two adult Indian people standing several paces apart under one rain-soaked heritage railway platform canopy in a misty hill station at dusk, the woman in an ivory linen outfit holding a folded letter, the man in a dark jacket, warm amber station lamps reflecting in wet pavement, distant green hills and rain. Place people and illuminated setting on the right 55 percent; left 45 percent remains dark out-of-focus atmospheric shadow for headline overlay. Moody teal shadows, soft rose amber highlights, restrained premium colour grade, cinematic wide lens, lifelike photographic detail. No text, no signage lettering, no logos, no watermark, no borders."
+    },
+    {
+      "path": "frontend/assets/cinematic/midnight-marine-drive.jpg",
+      "prompt": "Use case: ads-marketing. Asset type: cinematic photographic background for a premium Indian OTT website hero carousel, landscape 16:9, 1920x1080. Original contemporary Indian mystery film still: Mumbai Marine Drive at midnight after rain, curving necklace of amber coastal streetlights, wet sea wall, dark ocean, a solitary adult Indian investigator in a dark coat seen from behind on the right third, distant skyline in indigo blue haze, one subtle red car tail light. Powerful real film composition, deep indigo and warm gold, realistic low light photographic texture, anamorphic cinema lens. Keep the left 45 percent as dark clean ocean and shadow, with detail and person concentrated to the right so white headline text can be overlaid on left. No text, no letters, no logos, no watermark, no borders."
+    }
+  ],
+  "logo": {
+    "path": "frontend/assets/indflixs-entertainment-logo.png",
+    "source": "User-provided INDFLIXS Entertainment logo, copied unchanged. Header/footer use CSS framing."
+  }
+}

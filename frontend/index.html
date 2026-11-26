@@ -7,13 +7,15 @@
   <meta name="description" content="INDFLIXS — stories worth staying in for.">
   <title>INDFLIXS — Stories worth staying in for</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="image" href="assets/cinematic/quiet-crown.jpg">
   <script src="app.js" defer></script>
+  <script src="hero-slideshow.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="INDFLIXS home" data-view="home">
-      <img class="brand-logo" src="assets/indflixs-logo.jpeg" alt="INDFLIXS logo">
+      <img class="brand-logo" src="assets/indflixs-entertainment-logo.png" alt="INDFLIXS Entertainment" width="170" height="58">
       <span class="brand-wordmark" hidden><span class="brand-mark">I</span><span>INDFLIXS</span></span>
     </a>
     <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" data-action="menu">☰</button>
@@ -40,11 +42,15 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="home" aria-labelledby="heroTitle">
-      <div class="hero-art art--amber" aria-hidden="true"><span class="hero-sun"></span><span class="hero-orbit"></span><span class="hero-landscape"></span></div>
+    <section class="hero" id="home" aria-labelledby="heroTitle" aria-roledescription="carousel" data-title-slug="the-quiet-crown">
+      <div class="hero-slides" aria-hidden="true">
+        <img class="hero-slide is-active" src="assets/cinematic/quiet-crown.jpg" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
+        <img class="hero-slide" src="assets/cinematic/monsoon-letter.jpg" alt="" width="1920" height="1080" decoding="async">
+        <img class="hero-slide" src="assets/cinematic/midnight-marine-drive.jpg" alt="" width="1920" height="1080" decoding="async">
+      </div>
       <div class="hero-vignette" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> INDFLIXS ORIGINAL <span class="eyebrow-dot">•</span> NEW SEASON</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span> INDFLIXS ORIGINAL <span class="eyebrow-dot">•</span> <span id="heroBadge">NEW SEASON</span></p>
         <h1 id="heroTitle">Where every<br><em>story</em> finds you.</h1>
         <p class="hero-description">A new world of Indian stories, told with heart. Discover the films and series everyone will be talking about.</p>
         <div class="hero-meta"><span class="rating-chip">U/A 16+</span><span>2025</span><span>8 episodes</span><span class="meta-gold">Hindi · English</span></div>
@@ -52,9 +58,20 @@
           <button class="button button--gold button--large" type="button" data-action="hero-play"><span aria-hidden="true">▶</span> Explore the story</button>
           <button class="button button--outline button--large" type="button" data-action="hero-details"><span aria-hidden="true">＋</span> More details</button>
         </div>
-        <p class="hero-caption">THE QUIET CROWN <span>·</span> A story of power, family and the price of silence.</p>
+        <p class="hero-caption" id="heroCaption">THE QUIET CROWN <span>·</span> A story of power, family and the price of silence.</p>
       </div>
-      <div class="hero-indicator"><span class="indicator-active"></span><span></span><span></span><span></span><small>01 / 04</small></div>
+      <div class="hero-controls" role="group" aria-label="Featured stories slideshow">
+        <button class="hero-control" type="button" data-slide-action="previous" aria-label="Previous featured story">‹</button>
+        <div class="hero-dots" role="group" aria-label="Choose a featured story">
+          <button class="hero-dot is-active" type="button" data-slide-index="0" aria-label="Show The Quiet Crown" aria-current="true"></button>
+          <button class="hero-dot" type="button" data-slide-index="1" aria-label="Show Monsoon Letter"></button>
+          <button class="hero-dot" type="button" data-slide-index="2" aria-label="Show Midnight at Marine Drive"></button>
+        </div>
+        <span class="hero-counter" id="heroCounter" aria-hidden="true">01 / 03</span>
+        <button class="hero-control" type="button" data-slide-action="next" aria-label="Next featured story">›</button>
+        <button class="hero-control hero-pause" type="button" data-slide-action="pause" aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
+      </div>
+      <p class="sr-only" id="heroSlideStatus" role="status" aria-live="polite"></p>
       <div class="scroll-cue" aria-hidden="true">SCROLL TO EXPLORE <span>↓</span></div>
     </section>
 
@@ -86,7 +103,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="footer-top"><a class="brand brand--footer" href="#home" data-view="home"><span class="brand-wordmark"><span class="brand-mark">I</span><span>INDFLIXS</span></span></a><p>Stories worth staying in for.</p><div class="footer-social"><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="YouTube">yt</a><a href="#" aria-label="Facebook">fb</a></div></div>
+    <div class="footer-top"><a class="brand brand--footer" href="#home" data-view="home"><img class="brand-logo" src="assets/indflixs-entertainment-logo.png" alt="INDFLIXS Entertainment" width="170" height="58"><span class="brand-wordmark" hidden><span class="brand-mark">I</span><span>INDFLIXS</span></span></a><p>Stories worth staying in for.</p><div class="footer-social"><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="YouTube">yt</a><a href="#" aria-label="Facebook">fb</a></div></div>
     <div class="footer-links"><a href="#" data-action="about">About us</a><a href="#" data-action="help">Help center</a><a href="#" data-action="terms">Terms of use</a><a href="#" data-action="privacy">Privacy</a><span>© 2025 INDFLIXS Entertainment</span></div>
     <p class="demo-disclosure">Demo catalogue and membership prices are sample content. Playback, billing, and live streams require provider integrations.</p>
   </footer>

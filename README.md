@@ -37,7 +37,11 @@ If your MySQL account has a different name, replace `root` with your account. Se
 
 ## 4. INDFLIXS logo
 
-The supplied logo is included at `frontend/assets/indflixs-logo.jpeg`. The header falls back to a text wordmark if that image is removed.
+The latest supplied INDFLIXS Entertainment logo is included at `frontend/assets/indflixs-entertainment-logo.png` and appears in the header and footer. The source image is preserved, with CSS framing to fit the navigation. The earlier logo is retained at `frontend/assets/indflixs-logo.jpeg`.
+
+The Home hero contains three locally stored cinematic backgrounds in `frontend/assets/cinematic/`, changing every 6.5 seconds with a soft fade and slide. Use arrows, story indicators or a horizontal swipe to choose a story; Play/Details follow the selected title. The pause control stops automatic rotation. Rotation also pauses for mouse hover, keyboard focus, hidden browser tabs, other catalogue views, or open dialogs. Reduced-motion preferences disable autoplay initially.
+
+The cinematic images were created with built-in image generation, then compressed as JPEGs for the website. The full prompt set and asset paths are recorded in `design/cinematic-artwork.json`. No external image service is required at runtime.
 
 ## 5. Create the first administrator
 

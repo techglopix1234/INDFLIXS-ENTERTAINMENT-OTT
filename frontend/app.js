@@ -49,13 +49,14 @@ const headings = {
 
 const posterThemes = new Set(['amber', 'rose', 'violet', 'teal', 'crimson', 'blue', 'jade', 'indigo']);
 
-const brandLogo = document.querySelector('.brand-logo');
-function showBrandFallback() {
-  brandLogo.hidden = true;
-  brandLogo.nextElementSibling.hidden = false;
-}
-brandLogo.addEventListener('error', showBrandFallback);
-if (brandLogo.complete && brandLogo.naturalWidth === 0) showBrandFallback();
+document.querySelectorAll('.brand-logo').forEach((brandLogo) => {
+  function showBrandFallback() {
+    brandLogo.hidden = true;
+    if (brandLogo.nextElementSibling) brandLogo.nextElementSibling.hidden = false;
+  }
+  brandLogo.addEventListener('error', showBrandFallback);
+  if (brandLogo.complete && brandLogo.naturalWidth === 0) showBrandFallback();
+});
 
 function readWatchlist() {
   try { return JSON.parse(localStorage.getItem('indflixs-watchlist') || '[]').map(String); }
@@ -502,8 +503,8 @@ document.addEventListener('click', (event) => {
     if (action === 'close-dialog') actionButton.closest('dialog').close();
     else if (action === 'play') openPlayer(id);
     else if (action === 'watchlist') toggleWatchlist(id);
-    else if (action === 'hero-play') openPlayer('the-quiet-crown');
-    else if (action === 'hero-details') openDetail('the-quiet-crown');
+    else if (action === 'hero-play') openPlayer(document.querySelector('.hero').dataset.titleSlug || 'the-quiet-crown');
+    else if (action === 'hero-details') openDetail(document.querySelector('.hero').dataset.titleSlug || 'the-quiet-crown');
     else if (action === 'auth') openAuth('login');
     else if (action === 'profiles') openProfiles();
     else if (action === 'auth-toggle') { state.authMode = state.authMode === 'login' ? 'register' : 'login'; renderAuth(); }
