@@ -9,7 +9,7 @@ const { createHash, randomBytes } = require('node:crypto');
 const path = require('node:path');
 
 const app = express();
-const publicDir = path.join(__dirname, 'public');
+const frontendDir = path.join(__dirname, 'frontend');
 const port = Number(process.env.PORT || 3000);
 const sessionHours = 12;
 const pool = mysql.createPool({
@@ -45,7 +45,7 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '64kb', strict: true }));
-app.use(express.static(publicDir, { dotfiles: 'deny', index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+app.use(express.static(frontendDir, { dotfiles: 'deny', index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
 
 function parseCookies(header) {
   const result = {};
@@ -447,7 +447,7 @@ app.delete('/api/admin/titles/:id', sameOrigin, requireUser, requireAdmin, async
 
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API route not found.' });
-  if (req.method === 'GET') return res.sendFile(path.join(publicDir, 'index.html'));
+  if (req.method === 'GET') return res.sendFile(path.join(frontendDir, 'index.html'));
   res.status(404).send('Not found');
 });
 
@@ -459,7 +459,7 @@ app.use((error, req, res, next) => {
 });
 
 if (require.main === module) {
-  const server = app.listen(port, () => console.log('INDFLIXS is available at http://localhost:' + port));
+  const server = app.listen(port, '127.0.0.1', () => console.log('INDFLIXS is available at http://localhost:' + port));
   const shutdown = () => server.close(async () => { await pool.end(); process.exit(0); });
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);

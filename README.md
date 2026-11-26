@@ -37,7 +37,7 @@ If your MySQL account has a different name, replace `root` with your account. Se
 
 ## 4. INDFLIXS logo
 
-The supplied logo is included at `public/assets/indflixs-logo.jpeg`. The header falls back to a text wordmark if that image is removed.
+The supplied logo is included at `frontend/assets/indflixs-logo.jpeg`. The header falls back to a text wordmark if that image is removed.
 
 ## 5. Create the first administrator
 
@@ -51,7 +51,9 @@ The script hashes the password and creates or promotes the account to administra
 
     npm start
 
-Open `http://localhost:3000`. For automatic server restarts while editing, use `npm run dev`.
+Open `http://localhost:3000`. By default the Node.js server listens on this computer only (`127.0.0.1`), so the site is not published to the internet or other devices on your network. For automatic server restarts while editing, use `npm run dev`.
+
+For a read-only visual preview, `frontend/index.html` can also be opened directly in a browser because the page assets use relative paths. Sign-in, profiles, MySQL-backed watchlists, API calls, and Studio require `npm start` and `http://localhost:3000`.
 
 The storefront can be browsed without a working database using its local demo catalogue. Registration, sign-in, profile syncing, watchlist syncing, and Studio content management require the configured MySQL database. The API health endpoint is `http://localhost:3000/api/health`.
 
