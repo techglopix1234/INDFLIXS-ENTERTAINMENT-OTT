@@ -127,19 +127,24 @@ a { color: inherit; text-decoration: none; }
 .title-card { min-width: 0; cursor: pointer; }
 .poster-wrap { position: relative; aspect-ratio: .71; overflow: hidden; border: 1px solid rgba(255,255,255,.07); background: #171714; transition: transform .28s, border-color .28s, box-shadow .28s; }
 .title-card:hover .poster-wrap, .title-card:focus-within .poster-wrap { z-index: 1; transform: translateY(-5px) scale(1.015); border-color: rgba(231,198,133,.56); box-shadow: 0 14px 32px rgba(0,0,0,.38); }
-.poster-art { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 63% 26%,rgba(245,207,136,.82),transparent 3%), radial-gradient(ellipse at 58% 34%,rgba(226,171,110,.7),transparent 21%), linear-gradient(148deg,#68523b 0%,#322820 40%,#141514 77%); }
-.poster-art::before { position: absolute; inset: 0; content: ''; opacity: .77; background: radial-gradient(ellipse at 18% 65%,rgba(0,0,0,.1),transparent 28%), linear-gradient(180deg,transparent 34%,rgba(4,5,5,.25) 55%,#070808 100%), repeating-linear-gradient(110deg,transparent 0 13%,rgba(255,239,208,.035) 13.1% 13.35%,transparent 13.5% 23%); }
-.poster-art::after { position: absolute; content: ''; width: 47%; height: 54%; right: 24%; bottom: 3%; border-radius: 48% 48% 8% 8%; opacity: .84; background: radial-gradient(ellipse at 50% 15%,rgba(229,194,142,.7) 0 8%,transparent 9%), linear-gradient(100deg,transparent 0 15%,rgba(18,16,14,.82) 16% 82%,transparent 83%), linear-gradient(0deg,#111211 0 38%,transparent 39%); filter: drop-shadow(16px 6px 18px rgba(0,0,0,.32)); }
-.poster-art.theme-rose { background: radial-gradient(ellipse at 58% 28%,#f5b5a0,transparent 3%), radial-gradient(ellipse at 60% 35%,#a65762,transparent 24%), linear-gradient(152deg,#572e38,#26191d 65%,#111211); }
-.poster-art.theme-violet { background: radial-gradient(ellipse at 70% 27%,#f5dcbb,transparent 3%), radial-gradient(ellipse at 68% 35%,#8d6b9b,transparent 24%), linear-gradient(145deg,#403049,#211b2a 65%,#111211); }
-.poster-art.theme-teal { background: radial-gradient(ellipse at 64% 26%,#fff1ba,transparent 3%), radial-gradient(ellipse at 65% 34%,#61b0a0,transparent 23%), linear-gradient(145deg,#245850,#183632 63%,#111211); }
-.poster-art.theme-crimson { background: radial-gradient(ellipse at 66% 24%,#f9d89a,transparent 3%), radial-gradient(ellipse at 61% 34%,#bb5b47,transparent 23%), linear-gradient(145deg,#572922,#2c1b19 65%,#111211); }
-.poster-art.theme-blue { background: radial-gradient(ellipse at 63% 26%,#f8e0ae,transparent 3%), radial-gradient(ellipse at 61% 34%,#628da0,transparent 23%), linear-gradient(145deg,#244753,#172c35 65%,#111211); }
-.poster-art.theme-jade { background: radial-gradient(ellipse at 61% 25%,#ffe1ae,transparent 3%), radial-gradient(ellipse at 61% 34%,#76a48a,transparent 23%), linear-gradient(145deg,#2a5440,#1b3027 65%,#111211); }
-.poster-art.theme-indigo { background: radial-gradient(ellipse at 63% 24%,#ffe6bd,transparent 3%), radial-gradient(ellipse at 61% 33%,#777ab0,transparent 23%), linear-gradient(145deg,#343558,#202136 65%,#111211); }
-.poster-skyline { position: absolute; z-index: 1; right: -7%; bottom: 0; left: -8%; height: 33%; background: linear-gradient(0deg,#080909 0 40%,transparent 41%), repeating-linear-gradient(90deg,#131412 0 7%,transparent 7.2% 11%,#171713 11.2% 18%,transparent 18.2% 24%); opacity: .75; clip-path: polygon(0 55%,10% 55%,10% 35%,21% 35%,21% 68%,31% 68%,31% 20%,42% 20%,42% 52%,52% 52%,52% 38%,65% 38%,65% 8%,75% 8%,75% 54%,85% 54%,85% 28%,96% 28%,96% 50%,100% 50%,100% 100%,0 100%); }
-.poster-label { position: absolute; z-index: 2; right: 10px; bottom: 13px; left: 11px; color: rgba(248,229,193,.48); font-family: var(--serif); font-size: clamp(11px, 1.5vw, 19px); line-height: 1; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 2px 9px #080808; }
-.poster-label::first-letter { color: var(--gold-bright); }
+.poster-art { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(148deg,#68523b 0%,#322820 40%,#141514 90%); }
+.poster-art.theme-rose { background: linear-gradient(152deg,#633443,#26191d 80%); }
+.poster-art.theme-violet { background: linear-gradient(145deg,#51405d,#211b2a 80%); }
+.poster-art.theme-teal { background: linear-gradient(145deg,#326c61,#183632 80%); }
+.poster-art.theme-crimson { background: linear-gradient(145deg,#713a30,#2c1b19 80%); }
+.poster-art.theme-blue { background: linear-gradient(145deg,#315e6e,#172c35 80%); }
+.poster-art.theme-jade { background: linear-gradient(145deg,#3a6d52,#1b3027 80%); }
+.poster-art.theme-indigo { background: linear-gradient(145deg,#464774,#202136 80%); }
+.poster-image { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .65s ease; }
+.title-card:hover .poster-image { transform: scale(1.04); }
+.poster-shade { position: absolute; inset: 0; background: linear-gradient(0deg,rgba(3,5,6,.98),rgba(3,5,6,.84) 12%,rgba(3,5,6,.16) 44%,transparent 68%), linear-gradient(180deg,rgba(3,5,6,.24),transparent 24%); }
+.poster-monogram { position: absolute; top: 38%; right: 0; left: 0; color: rgba(239,208,141,.36); font-family: var(--serif); font-size: clamp(30px,5vw,64px); letter-spacing: .06em; text-align: center; }
+.poster-art--image .poster-monogram { display: none; }
+.poster-art--unavailable .poster-monogram { display: block; }
+.poster-label { position: absolute; z-index: 2; right: 11px; bottom: 19px; left: 11px; text-align: center; text-shadow: 0 2px 12px #000; transition: transform .2s; }
+.poster-label small { display: block; margin-bottom: 8px; color: var(--gold-bright); font-family: var(--sans); font-size: 6px; font-weight: 600; letter-spacing: .22em; }
+.poster-label strong { display: block; color: #f5e7c7; font-family: var(--serif); font-size: clamp(16px,1.65vw,24px); font-weight: 500; line-height: 1.08; letter-spacing: .035em; text-transform: uppercase; overflow-wrap: break-word; }
+.title-card:hover .poster-label, .title-card:focus-within .poster-label { transform: translateY(-24px); }
 .poster-badge { position: absolute; z-index: 3; top: 9px; left: 9px; padding: 5px 6px; background: rgba(5,6,6,.72); border: 1px solid rgba(225,193,128,.38); color: #ebd29c; font-size: 7px; font-weight: 700; letter-spacing: .1em; }
 .card-overlay { position: absolute; z-index: 4; inset: 0; display: flex; align-items: end; justify-content: space-between; padding: 10px; opacity: 0; background: linear-gradient(0deg,rgba(0,0,0,.75),transparent 58%); transition: opacity .2s; }
 .title-card:hover .card-overlay, .title-card:focus-within .card-overlay { opacity: 1; }
@@ -153,6 +158,9 @@ a { color: inherit; text-decoration: none; }
 .card-grid--list { grid-template-columns: 1fr; gap: 10px; }
 .card-grid--list .title-card { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 13px; padding: 8px; border: 1px solid rgba(255,255,255,.07); background: #101111; }
 .card-grid--list .poster-wrap { width: 82px; }
+.card-grid--list .poster-label { bottom: 8px; right: 4px; left: 4px; }
+.card-grid--list .poster-label small { display: none; }
+.card-grid--list .poster-label strong { font-size: 10px; }
 .card-grid--list .card-copy { padding: 0; }
 .card-grid--list .card-title { font-size: 13px; }
 .card-grid--list .card-meta { font-size: 10px; }
@@ -196,6 +204,7 @@ dialog { color: var(--cream); }
 .detail-hero { min-height: 360px; position: relative; display: flex; align-items: end; overflow: hidden; padding: 40px; isolation: isolate; }
 .detail-hero::before { position: absolute; z-index: -1; inset: 0; content: ''; background: linear-gradient(0deg,#111211 0%,rgba(17,18,17,.75) 34%,rgba(17,18,17,.05) 100%); }
 .detail-hero .poster-art { z-index: -2; }
+.detail-hero .poster-image, .player-screen .poster-image { object-position: center top; }
 .detail-hero-copy { max-width: 520px; }
 .detail-hero h2 { margin: 0 0 8px; font-family: var(--serif); font-size: 41px; font-weight: 500; }
 .detail-hero .eyebrow { margin-bottom: 10px; }
@@ -333,7 +342,10 @@ dialog { color: var(--cream); }
   .poster-wrap { aspect-ratio: .76; }
   .card-title { font-size: 10px; }
   .card-meta { font-size: 8px; }
-  .poster-label { font-size: 15px; }
+  .poster-label { bottom: 49px; right: 9px; left: 9px; }
+  .poster-label strong { font-size: clamp(16px,4.5vw,22px); }
+  .poster-label small { font-size: 5px; margin-bottom: 5px; }
+  .title-card:hover .poster-label, .title-card:focus-within .poster-label { transform: none; }
   .card-overlay { opacity: 1; padding: 7px; background: linear-gradient(0deg,rgba(0,0,0,.42),transparent 45%); }
   .card-overlay button { width: 27px; height: 27px; font-size: 11px; }
   .card-grid--list .title-card:nth-child(n) { display: grid; }

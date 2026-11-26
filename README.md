@@ -43,6 +43,8 @@ The Home hero contains three locally stored cinematic backgrounds in `frontend/a
 
 The cinematic images were created with built-in image generation, then compressed as JPEGs for the website. The full prompt set and asset paths are recorded in `design/cinematic-artwork.json`. No external image service is required at runtime.
 
+All 14 demo catalogue titles have individual portrait artwork in `frontend/assets/posters/`, replacing the earlier abstract silhouettes. Poster artwork is selected by title slug, so it works with both the built-in demo catalogue and the MySQL seed. The same imagery is used in detail/player previews, with the existing wide hero backgrounds used where available. New admin titles without bundled artwork show a typographic cover in their chosen colour theme. Full poster prompts and source records are in `design/poster-artwork.json`; the artwork was created with built-in image generation and stored locally as optimized JPEGs.
+
 ## 5. Create the first administrator
 
 Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env`, then run:

@@ -49,6 +49,27 @@ const headings = {
 
 const posterThemes = new Set(['amber', 'rose', 'violet', 'teal', 'crimson', 'blue', 'jade', 'indigo']);
 
+// Key artwork by slug so the same images work with demo and MySQL catalogue IDs.
+const posterArtwork = Object.fromEntries([
+  'the-quiet-crown', 'monsoon-letter', 'suryagarh', 'midnight-marine-drive',
+  'little-comet-club', 'raag-of-fire', 'beyond-the-blue', 'the-last-dossier',
+  'rangrez', 'the-green-room', 'city-of-glass', 'little-chef-big-dreams',
+  'unbound', 'front-row'
+].map((slug) => [slug, 'assets/posters/' + slug + '.jpg']));
+
+const titleBackdrops = {
+  'the-quiet-crown': 'assets/cinematic/quiet-crown.jpg',
+  'monsoon-letter': 'assets/cinematic/monsoon-letter.jpg',
+  'midnight-marine-drive': 'assets/cinematic/midnight-marine-drive.jpg'
+};
+
+document.addEventListener('error', (event) => {
+  if (event.target instanceof HTMLImageElement && event.target.classList.contains('poster-image')) {
+    event.target.hidden = true;
+    event.target.closest('.poster-art').classList.add('poster-art--unavailable');
+  }
+}, true);
+
 document.querySelectorAll('.brand-logo').forEach((brandLogo) => {
   function showBrandFallback() {
     brandLogo.hidden = true;
@@ -108,8 +129,15 @@ function closeDialog(id) {
   if (dialog && dialog.open) dialog.close();
 }
 
-function createPoster(item) {
-  return '<div class="poster-art theme-' + themeName(item.theme) + '"><span class="poster-skyline"></span><span class="poster-label">' + escapeHtml(item.title) + '</span></div>';
+function createPoster(item, presentation = 'card') {
+  const slug = item.slug || '';
+  const imagePath = presentation !== 'card' && Object.hasOwn(titleBackdrops, slug)
+    ? titleBackdrops[slug]
+    : (Object.hasOwn(posterArtwork, slug) ? posterArtwork[slug] : null);
+  const initials = String(item.title || 'INDFLIXS').split(/\s+/).map((word) => word[0]).slice(0, 2).join('').toUpperCase();
+  const image = imagePath ? '<img class="poster-image" src="' + imagePath + '" alt="" loading="' + (presentation === 'card' ? 'lazy' : 'eager') + '" decoding="async" data-poster-slug="' + escapeHtml(slug) + '">' : '';
+  const label = presentation === 'card' ? '<span class="poster-label"><small>INDFLIXS ORIGINAL</small><strong>' + escapeHtml(item.title) + '</strong></span>' : '';
+  return '<div class="poster-art theme-' + themeName(item.theme) + (imagePath ? ' poster-art--image' : ' poster-art--fallback') + '" aria-hidden="true">' + image + '<span class="poster-monogram">' + escapeHtml(initials) + '</span><span class="poster-shade"></span>' + label + '</div>';
 }
 
 function cardMarkup(item) {
@@ -199,7 +227,7 @@ function openDetail(id) {
   if (!item) return;
   const tags = (item.tags || []).map((tag) => '<span class="tag-pill">' + escapeHtml(tag) + '</span>').join('');
   const watched = state.watchlist.has(String(item.id));
-  document.getElementById('detailContent').innerHTML = '<div class="detail-hero">' + createPoster(item) + '<div class="detail-hero-copy"><p class="eyebrow">' + escapeHtml(item.badge || 'INDFLIXS ORIGINAL') + '</p><h2 id="detailTitle">' + escapeHtml(item.title) + '</h2><div class="detail-meta"><span>' + escapeHtml(item.year) + '</span><span>' + escapeHtml(item.rating || 'U/A 13+') + '</span><span>' + escapeHtml(prettyKind(item.kind)) + '</span><span>' + escapeHtml(prettyRuntime(item.runtime)) + '</span></div><p class="detail-description">' + escapeHtml(item.description) + '</p><div class="detail-actions"><button class="button button--gold" type="button" data-action="play" data-title-id="' + escapeHtml(item.id) + '">▶ Play</button><button class="button button--outline" type="button" data-action="watchlist" data-title-id="' + escapeHtml(item.id) + '">' + (watched ? '♥ In My List' : '＋ My List') + '</button></div></div></div><div class="detail-bottom">' + tags + '</div>';
+  document.getElementById('detailContent').innerHTML = '<div class="detail-hero">' + createPoster(item, 'detail') + '<div class="detail-hero-copy"><p class="eyebrow">' + escapeHtml(item.badge || 'INDFLIXS ORIGINAL') + '</p><h2 id="detailTitle">' + escapeHtml(item.title) + '</h2><div class="detail-meta"><span>' + escapeHtml(item.year) + '</span><span>' + escapeHtml(item.rating || 'U/A 13+') + '</span><span>' + escapeHtml(prettyKind(item.kind)) + '</span><span>' + escapeHtml(prettyRuntime(item.runtime)) + '</span></div><p class="detail-description">' + escapeHtml(item.description) + '</p><div class="detail-actions"><button class="button button--gold" type="button" data-action="play" data-title-id="' + escapeHtml(item.id) + '">▶ Play</button><button class="button button--outline" type="button" data-action="watchlist" data-title-id="' + escapeHtml(item.id) + '">' + (watched ? '♥ In My List' : '＋ My List') + '</button></div></div></div><div class="detail-bottom">' + tags + '</div>';
   showDialog('detailDialog');
 }
 
@@ -208,7 +236,7 @@ function openPlayer(id) {
   if (!item) return;
   const media = item.playbackUrl && /^https:\/\//i.test(item.playbackUrl)
     ? '<video class="player-video" controls playsinline autoplay src="' + escapeHtml(item.playbackUrl) + '"></video>'
-    : '<div class="player-screen">' + createPoster(item) + '<div class="player-message"><span class="play-disc">▶</span><h2>Ready when your story is.</h2><p>This title has no licensed playback source connected yet. Add a provider playback URL in Studio to enable the player. No stream will start in this demo.</p></div></div>';
+    : '<div class="player-screen">' + createPoster(item, 'player') + '<div class="player-message"><span class="play-disc">▶</span><h2>Ready when your story is.</h2><p>This title has no licensed playback source connected yet. Add a provider playback URL in Studio to enable the player. No stream will start in this demo.</p></div></div>';
   document.getElementById('playerContent').innerHTML = media + '<div class="player-caption">' + escapeHtml(item.title) + ' <span>·</span> Playback integration preview</div>';
   closeDialog('detailDialog');
   showDialog('playerDialog');
