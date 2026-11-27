@@ -41,7 +41,7 @@
 
   function normaliseTitle(item) {
     const preview = Object.hasOwn(bySlug, item.slug || '') ? bySlug[item.slug] : null;
-    const isPreview = preview && (!item.title || item.title === preview.legacyTitle || item.title === 'INDFLIXS Upcoming');
+    const isPreview = preview && !item.playbackUrl && item.releaseStatus !== 'released' && (!item.title || item.title === preview.legacyTitle || item.title === 'INDFLIXS Upcoming');
     const taggedLanguages = (item.tags || []).filter((tag) => languageIds.includes(tag));
     const itemLanguages = Array.isArray(item.languages) ? item.languages.filter((language) => languageIds.includes(language)) : [];
     if (isPreview) return { ...preview, ...item, title: 'INDFLIXS Upcoming', description: preview.description, badge: 'COMING SOON', releaseStatus: 'upcoming', languages: itemLanguages.length ? itemLanguages : (taggedLanguages.length ? taggedLanguages : preview.languages), tags: (item.tags || preview.tags).filter((tag) => !languageIds.includes(tag) && tag !== 'Award' && tag !== 'Original') };
