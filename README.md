@@ -37,13 +37,13 @@ If your MySQL account has a different name, replace `root` with your account. Se
 
 ## 4. INDFLIXS logo
 
-The latest supplied INDFLIXS Entertainment logo is included at `frontend/assets/indflixs-entertainment-logo.png` and appears in the header and footer. The source image is preserved, with CSS framing to fit the navigation. The earlier logo is retained at `frontend/assets/indflixs-logo.jpeg`.
+The latest supplied INDFLIXS Entertainment logo is included at `public/assets/indflixs-entertainment-logo.png` and appears in the header and footer. The source image is preserved, with CSS framing to fit the navigation. The earlier logo is retained at `public/assets/indflixs-logo.jpeg`.
 
-The Home hero contains three locally stored cinematic backgrounds in `frontend/assets/cinematic/`, changing every 6.5 seconds with a soft fade and slide. Use arrows, story indicators or a horizontal swipe to choose a story; Play/Details follow the selected title. The pause control stops automatic rotation. Rotation also pauses for mouse hover, keyboard focus, hidden browser tabs, other catalogue views, or open dialogs. Reduced-motion preferences disable autoplay initially.
+The Home hero contains three locally stored cinematic backgrounds in `public/assets/cinematic/`, changing every 6.5 seconds with a soft fade and slide. Use arrows, story indicators or a horizontal swipe to choose a story; Play/Details follow the selected title. The pause control stops automatic rotation. Rotation also pauses for mouse hover, keyboard focus, hidden browser tabs, other catalogue views, or open dialogs. Reduced-motion preferences disable autoplay initially.
 
 The cinematic images were created with built-in image generation, then compressed as JPEGs for the website. The full prompt set and asset paths are recorded in `design/cinematic-artwork.json`. No external image service is required at runtime.
 
-All 14 demo catalogue titles have individual portrait artwork in `frontend/assets/posters/`, replacing the earlier abstract silhouettes. Poster artwork is selected by title slug, so it works with both the built-in demo catalogue and the MySQL seed. The same imagery is used in detail/player previews, with the existing wide hero backgrounds used where available. New admin titles without bundled artwork show a typographic cover in their chosen colour theme. Full poster prompts and source records are in `design/poster-artwork.json`; the artwork was created with built-in image generation and stored locally as optimized JPEGs.
+All 14 demo catalogue titles have individual portrait artwork in `public/assets/posters/`, replacing the earlier abstract silhouettes. Poster artwork is selected by title slug, so it works with both the built-in demo catalogue and the MySQL seed. The same imagery is used in detail/player previews, with the existing wide hero backgrounds used where available. New admin titles without bundled artwork show a typographic cover in their chosen colour theme. Full poster prompts and source records are in `design/poster-artwork.json`; the artwork was created with built-in image generation and stored locally as optimized JPEGs.
 
 ## 5. Create the first administrator
 
@@ -59,7 +59,7 @@ The script hashes the password and creates or promotes the account to administra
 
 Open `http://localhost:3000`. By default the Node.js server listens on this computer only (`127.0.0.1`), so the site is not published to the internet or other devices on your network. For automatic server restarts while editing, use `npm run dev`.
 
-For a read-only visual preview, `frontend/index.html` can also be opened directly in a browser because the page assets use relative paths. Sign-in, profiles, MySQL-backed watchlists, API calls, and Studio require `npm start` and `http://localhost:3000`.
+For a read-only visual preview, `public/index.html` can also be opened directly in a browser because the page assets use relative paths. Sign-in, profiles, MySQL-backed watchlists, API calls, and Studio require `npm start` and `http://localhost:3000`.
 
 The storefront can be browsed without a working database using its local demo catalogue. Registration, sign-in, profile syncing, watchlist syncing, and Studio content management require the configured MySQL database. The API health endpoint is `http://localhost:3000/api/health`.
 
