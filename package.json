@@ -4,8 +4,9 @@
   "private": true,
   "description": "INDFLIXS premium OTT web application foundation",
   "main": "server.js",
+  "type": "commonjs",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node server.js",

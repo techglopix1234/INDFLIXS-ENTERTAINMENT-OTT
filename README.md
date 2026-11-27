@@ -95,3 +95,18 @@ The storefront can be browsed without a working database using its local demo ca
 
     npm run check
 
+## Deploy on Vercel
+
+`vercel.json` selects the Express preset and checks the JavaScript before deploying. Node.js 24.x is pinned to match the local runtime. `server.js` exports the Express request handler directly; the local port listener is disabled in Vercel. The `public/` directory contains only browser assets, which Vercel serves through its CDN. The home route is rewritten to `index.html` so viewing the storefront does not require a database connection.
+
+Deploy from this project folder with an authenticated Vercel CLI:
+
+    npx vercel link --yes --project indflixs-entertainment-ott --scope tech-glopixs
+    npx vercel --prod --scope tech-glopixs
+
+The existing project is `tech-glopixs/indflixs-entertainment-ott`. Keep `.vercel/` and `.env*` files private; `.env.example` is safe to commit.
+
+For account features, configure a hosted MySQL database in Vercel's Production environment: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. A `127.0.0.1` database on your PC cannot be reached by the deployed app. Run `database/schema.sql` on that hosted database before using login, registration or Studio. The demo storefront and local browser watchlist work without a connected MySQL database. Billing and licensed playback remain unconnected foundations.
+
+Use `/api/status` to verify the Express function is running without querying MySQL. `/api/health` checks the database separately and returns a clear 503 setup response when it is unavailable.
+

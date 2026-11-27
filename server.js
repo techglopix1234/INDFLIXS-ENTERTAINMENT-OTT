@@ -239,6 +239,12 @@ function safeError(error) {
   return { status: 500, message: 'Something went wrong. Please try again.' };
 }
 
+// Liveness must remain independent of an optional database connection.
+app.get('/api/status', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, service: 'INDFLIXS', databaseConfigured: Boolean(process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) });
+});
+
 app.get('/api/health', async (req, res, next) => {
   try {
     await pool.query('SELECT 1');
@@ -458,7 +464,7 @@ app.use((error, req, res, next) => {
   res.status(safe.status).json({ error: safe.message });
 });
 
-if (require.main === module) {
+if (require.main === module && !process.env.VERCEL) {
   const server = app.listen(port, '127.0.0.1', () => console.log('INDFLIXS is available at http://localhost:' + port));
   const shutdown = () => server.close(async () => { await pool.end(); process.exit(0); });
   process.on('SIGINT', shutdown);
