@@ -4,39 +4,16 @@
   const hero = document.querySelector('.hero');
   if (!hero) return;
 
-  const slides = [
-    {
-      slug: 'the-quiet-crown',
-      title: 'The Quiet Crown',
-      headline: 'The Quiet',
-      accent: 'Crown.',
-      badge: 'PALACE DRAMA',
-      description: 'A reluctant heir. A palace of secrets. A family that will do anything to keep its crown. Enter a world where silence holds the greatest power.',
-      rating: 'U/A 16+', year: '2025', format: 'Drama series', languages: 'Hindi · English',
-      caption: 'Power, family and the price of silence.'
-    },
-    {
-      slug: 'monsoon-letter',
-      title: 'Monsoon Letter',
-      headline: 'Monsoon',
-      accent: 'Letter.',
-      badge: 'A LOVE STORY',
-      description: 'Some stories wait for the rain. A misplaced letter leads a photographer back to the hill town she left behind—and a love she never forgot.',
-      rating: 'U/A 13+', year: '2025', format: 'Romance film', languages: 'Hindi · English',
-      caption: 'One letter. A thousand unspoken words.'
-    },
-    {
-      slug: 'midnight-marine-drive',
-      title: 'Midnight at Marine Drive',
-      headline: 'Midnight at',
-      accent: 'Marine Drive.',
-      badge: 'CITY MYSTERY',
-      description: 'One night. Three strangers. A city that remembers more than it lets on. Follow the lights into a mystery hiding in plain sight.',
-      rating: 'U/A 16+', year: '2025', format: 'Mystery series', languages: 'Hindi · English',
-      caption: 'Every city has a story after dark.'
-    }
-  ];
-
+  const slides = ['the-quiet-crown', 'monsoon-letter', 'midnight-marine-drive'].map((slug) => {
+    const item = window.IndflixsCatalogue.previews.find((preview) => preview.slug === slug);
+    return {
+      ...item,
+      headline: 'INDFLIXS', accent: 'Upcoming', badge: item.category.toUpperCase(),
+      format: item.kind === 'series' ? 'Web Series' : 'Movie',
+      languages: item.languages.join(' · '),
+      caption: 'Release date to be announced.'
+    };
+  });
   const images = Array.from(hero.querySelectorAll('.hero-slide'));
   const dots = Array.from(hero.querySelectorAll('[data-slide-index]'));
   const pauseButton = hero.querySelector('[data-slide-action="pause"]');
@@ -83,15 +60,13 @@
     document.getElementById('heroBadge').textContent = slide.badge;
     hero.querySelector('.hero-description').textContent = slide.description;
     const meta = hero.querySelector('.hero-meta');
-    [slide.rating, slide.year, slide.format, slide.languages].forEach((value, index) => {
+    ["Coming soon", slide.category, slide.format, slide.languages].forEach((value, index) => {
       meta.children[index].textContent = value;
     });
-    const separator = document.createElement('span');
-    separator.textContent = '·';
-    document.getElementById('heroCaption').replaceChildren(slide.title.toUpperCase() + ' ', separator, ' ' + slide.caption);
+    document.getElementById('heroCaption').textContent = slide.caption;
     document.getElementById('heroCounter').textContent = String(current + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
-    hero.querySelector('[data-action="hero-play"]').setAttribute('aria-label', 'Play ' + slide.title);
-    hero.querySelector('[data-action="hero-details"]').setAttribute('aria-label', 'More about ' + slide.title);
+    hero.querySelector('[data-action="hero-save"]').setAttribute('aria-label', 'Save upcoming ' + slide.category.toLowerCase() + ' to My List');
+    hero.querySelector('[data-action="hero-details"]').setAttribute('aria-label', 'View INDFLIXS Upcoming ' + slide.category.toLowerCase() + ' details');
     if (announce) status.textContent = 'Featured story ' + (current + 1) + ' of ' + slides.length + ': ' + slide.title;
     schedule();
   }

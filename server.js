@@ -7,6 +7,7 @@ const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const { createHash, randomBytes } = require('node:crypto');
 const path = require('node:path');
+const catalogueData = require('./public/catalog-data');
 
 const app = express();
 const publicDir = path.join(__dirname, 'public');
@@ -161,7 +162,7 @@ function loginThrottle(req, res, next) {
 }
 
 function mapTitle(row) {
-  return {
+  return catalogueData.normaliseTitle({
     id: row.id,
     slug: row.slug,
     title: row.title,
@@ -176,7 +177,7 @@ function mapTitle(row) {
     tags: String(row.tags || '').split(',').map((tag) => tag.trim()).filter(Boolean),
     playbackUrl: row.playback_url || null,
     published: Boolean(row.is_published)
-  };
+  });
 }
 
 function slugify(text) {
@@ -197,8 +198,12 @@ function validateTitle(body) {
   const runtime = Number(body.runtime || 0);
   const rating = boundedText(body.rating || 'U/A 13+', 24);
   const theme = boundedText(body.theme || 'amber', 24);
-  const badge = boundedText(body.badge || '', 40) || null;
-  const tags = (Array.isArray(body.tags) ? body.tags : String(body.tags || '').split(',')).map((tag) => boundedText(tag, 32)).filter(Boolean).slice(0, 8).join(', ');
+  const badge = body.releaseStatus === 'upcoming' ? 'COMING SOON' : (boundedText(body.badge || '', 40) || null);
+  const audioLanguages = Array.isArray(body.languages) ? body.languages : [];
+  if (audioLanguages.some((language) => !catalogueData.languageIds.includes(language))) return { error: 'Choose one of the supported content languages.' };
+  const tagValues = (Array.isArray(body.tags) ? body.tags : String(body.tags || '').split(',')).map((tag) => boundedText(tag, 32)).filter(Boolean);
+  const tags = Array.from(new Set([...tagValues, ...audioLanguages])).join(', ');
+  if (tags.length > 255) return { error: 'Please shorten the genre tags.' };
   const playbackUrl = boundedText(body.playbackUrl || '', 2048) || null;
   if (title.length < 2 || description.length < 12) return { error: 'Add a title and a short description.' };
   if (!kinds.has(kind)) return { error: 'Choose Movie, Web Series, or Live Show.' };
@@ -215,7 +220,7 @@ function validateTitle(body) {
   return {
     value: {
       title,
-      slug: slugify(boundedText(body.slug, 180) || title) || 'untitled-' + Date.now(),
+      slug: slugify(boundedText(body.slug, 180) || (title === 'INDFLIXS Upcoming' ? title + '-' + randomBytes(3).toString('hex') : title)) || 'untitled-' + Date.now(),
       kind,
       category: category || 'Featured',
       description,
@@ -254,8 +259,14 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
+app.get('/api/languages', (req, res) => {
+  res.json({ items: catalogueData.languages });
+});
+
 app.get('/api/catalog', async (req, res, next) => {
   try {
+    const language = boundedText(req.query.language, 32);
+    if (language && language !== 'all' && !catalogueData.languageIds.includes(language)) return res.status(400).json({ error: 'Choose a supported content language.' });
     const where = ['is_published = TRUE'];
     const values = [];
     const kind = boundedText(req.query.kind, 20);
@@ -268,7 +279,8 @@ app.get('/api/catalog', async (req, res, next) => {
     }
     const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 60));
     const [rows] = await pool.execute('SELECT * FROM titles WHERE ' + where.join(' AND ') + ' ORDER BY created_at DESC, id DESC LIMIT ?', [...values, limit]);
-    res.json({ items: rows.map(mapTitle) });
+    const items = rows.map(mapTitle);
+    res.json({ items: language && language !== 'all' ? items.filter((item) => item.languages.includes(language)) : items });
   } catch (error) { next(error); }
 });
 

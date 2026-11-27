@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a0a">
-  <meta name="description" content="INDFLIXS — stories worth staying in for.">
-  <title>INDFLIXS — Stories worth staying in for</title>
+  <meta name="description" content="INDFLIXS Entertainment. Upcoming films, series and shows in seven languages.">
+  <title>INDFLIXS Entertainment — Upcoming</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="brand.css">
   <link rel="preload" as="image" href="assets/cinematic/quiet-crown.jpg">
+  <script src="catalog-data.js" defer></script>
   <script src="app.js" defer></script>
   <script src="hero-slideshow.js" defer></script>
 </head>
@@ -26,6 +28,10 @@
       <button class="nav-link" type="button" data-view="romance">Romance</button>
       <button class="nav-link" type="button" data-view="kids">Kids</button>
       <button class="nav-link" type="button" data-view="live">Live Shows</button>
+      <button class="nav-link compact-only" type="button" data-view="watchlist">My List</button>
+      <button class="nav-link compact-only" type="button" data-action="profiles">Profiles</button>
+      <button class="nav-link compact-only" type="button" data-action="auth">Sign in</button>
+      <button class="nav-link compact-only" type="button" data-view="plans">Membership</button>
     </nav>
     <div class="header-actions">
       <label class="search-box" aria-label="Search titles">
@@ -33,9 +39,10 @@
         <input id="searchInput" type="search" placeholder="Search titles" autocomplete="off">
         <kbd>/</kbd>
       </label>
+      <button class="language-trigger" type="button" data-action="languages" aria-haspopup="dialog" aria-controls="languageDialog"><span class="language-symbol" aria-hidden="true">अ/A</span><span id="languageButtonLabel">Languages</span><span aria-hidden="true">⌄</span></button>
       <button class="icon-button watchlist-shortcut" type="button" data-view="watchlist" aria-label="Open My List" title="My List">♡</button>
       <button class="profile-trigger" type="button" data-action="profiles"><span class="avatar avatar--small">A</span><span class="profile-trigger-label">Profile</span></button>
-      <button class="button button--gold button--small" type="button" data-view="plans">Join INDFLIXS</button>
+      <button class="button button--gold button--small membership-trigger" type="button" data-view="plans">Membership</button>
       <button class="button button--quiet button--small sign-in-button" type="button" data-action="auth">Sign in</button>
       <button class="button button--quiet button--small studio-button" type="button" data-action="admin" hidden>Studio</button>
     </div>
@@ -50,62 +57,62 @@
       </div>
       <div class="hero-vignette" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> INDFLIXS ORIGINAL <span class="eyebrow-dot">•</span> <span id="heroBadge">NEW SEASON</span></p>
-        <h1 id="heroTitle">Where every<br><em>story</em> finds you.</h1>
-        <p class="hero-description">A new world of Indian stories, told with heart. Discover the films and series everyone will be talking about.</p>
-        <div class="hero-meta"><span class="rating-chip">U/A 16+</span><span>2025</span><span>8 episodes</span><span class="meta-gold">Hindi · English</span></div>
+        <p class="eyebrow">INDFLIXS ENTERTAINMENT <span class="eyebrow-dot">/</span> <span id="heroBadge">COMING SOON</span></p>
+        <h1 id="heroTitle">INDFLIXS<br><em>Upcoming</em></h1>
+        <p class="hero-description">Upcoming films, series and shows. Release announcements and programme details, all in one place.</p>
+        <div class="hero-meta"><span class="rating-chip">Coming soon</span><span>Drama</span><span>Web Series</span><span class="meta-gold">Hindi · Marathi</span></div>
         <div class="hero-actions">
-          <button class="button button--gold button--large" type="button" data-action="hero-play"><span aria-hidden="true">▶</span> Explore the story</button>
-          <button class="button button--outline button--large" type="button" data-action="hero-details"><span aria-hidden="true">＋</span> More details</button>
+          <button class="button button--gold button--large" type="button" data-action="hero-details">View details</button>
+          <button class="button button--outline button--large" type="button" data-action="hero-save"><span aria-hidden="true">＋</span> My List</button>
         </div>
-        <p class="hero-caption" id="heroCaption">THE QUIET CROWN <span>·</span> A story of power, family and the price of silence.</p>
+        <p class="hero-caption" id="heroCaption">Release date to be announced.</p>
       </div>
       <div class="hero-controls" role="group" aria-label="Featured stories slideshow">
         <button class="hero-control" type="button" data-slide-action="previous" aria-label="Previous featured story">‹</button>
         <div class="hero-dots" role="group" aria-label="Choose a featured story">
-          <button class="hero-dot is-active" type="button" data-slide-index="0" aria-label="Show The Quiet Crown" aria-current="true"></button>
-          <button class="hero-dot" type="button" data-slide-index="1" aria-label="Show Monsoon Letter"></button>
-          <button class="hero-dot" type="button" data-slide-index="2" aria-label="Show Midnight at Marine Drive"></button>
+          <button class="hero-dot is-active" type="button" data-slide-index="0" aria-label="Show upcoming drama" aria-current="true"></button>
+          <button class="hero-dot" type="button" data-slide-index="1" aria-label="Show upcoming romance"></button>
+          <button class="hero-dot" type="button" data-slide-index="2" aria-label="Show upcoming mystery"></button>
         </div>
         <span class="hero-counter" id="heroCounter" aria-hidden="true">01 / 03</span>
         <button class="hero-control" type="button" data-slide-action="next" aria-label="Next featured story">›</button>
         <button class="hero-control hero-pause" type="button" data-slide-action="pause" aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
       </div>
       <p class="sr-only" id="heroSlideStatus" role="status" aria-live="polite"></p>
-      <div class="scroll-cue" aria-hidden="true">SCROLL TO EXPLORE <span>↓</span></div>
     </section>
 
-    <section class="welcome-strip" aria-label="Membership benefits">
-      <span class="welcome-mark">✦</span><p>Stories with soul. <strong>Made for your kind of night.</strong></p>
-      <button class="text-link" type="button" data-view="plans">Explore membership <span>↗</span></button>
+    <section class="welcome-strip" aria-label="Browse languages">
+      <span class="language-strip-label">Explore by language</span>
+      <div class="language-strip-options" id="languageStrip"></div>
     </section>
 
     <section class="catalog-section page-shell" id="catalogSection" aria-live="polite">
       <div class="section-heading">
-        <div><p class="eyebrow eyebrow--muted" id="catalogEyebrow">HANDPICKED FOR YOU</p><h2 id="catalogHeading">A little something for every mood</h2></div>
+        <div><p class="eyebrow eyebrow--muted" id="catalogEyebrow">THE INDFLIXS SLATE</p><h2 id="catalogHeading">Coming soon</h2></div>
         <div class="catalog-tools"><span class="catalog-count" id="catalogCount"></span><div class="view-toggle" aria-label="View mode"><button type="button" class="is-selected" data-action="grid-view" aria-label="Grid view">▦</button><button type="button" data-action="list-view" aria-label="List view">☷</button></div></div>
       </div>
-      <div class="filter-bar" id="filterBar" aria-label="Browse by mood">
-        <button class="filter-chip is-selected" type="button" data-filter="all">For you</button>
-        <button class="filter-chip" type="button" data-filter="new">Just added</button>
-        <button class="filter-chip" type="button" data-filter="trending">Trending</button>
-        <button class="filter-chip" type="button" data-filter="award">Award winners</button>
+      <div class="filter-bar" id="filterBar" aria-label="Filter by genre">
+        <button class="filter-chip is-selected" type="button" data-filter="all">All genres</button>
+        <button class="filter-chip" type="button" data-filter="drama">Drama</button>
+        <button class="filter-chip" type="button" data-filter="romance">Romance</button>
+        <button class="filter-chip" type="button" data-filter="thriller">Thriller</button>
+        <button class="filter-chip" type="button" data-filter="family">Family</button>
+        <button class="filter-chip" type="button" data-filter="music">Music</button>
       </div>
+      <div class="active-language" id="activeLanguage" hidden></div>
       <div id="catalogRows" class="catalog-rows"></div>
-      <div class="empty-state" id="emptyState" hidden><span>✧</span><h3>Nothing here just yet</h3><p>Try another search or explore a different collection.</p><button class="button button--outline" type="button" data-view="home">Back to home</button></div>
+      <div class="empty-state" id="emptyState" hidden><h3>No titles in this selection</h3><p>Choose another language or clear the filters to browse all titles.</p><button class="button button--outline" type="button" data-action="clear-filters">Clear filters</button></div>
     </section>
 
     <section class="membership-band page-shell" id="plansSection">
-      <div class="membership-copy"><p class="eyebrow">YOUR SEAT IS WAITING</p><h2>Make every night<br><em>a premiere.</em></h2><p>One membership, stories for everyone. Find the plan that feels right for you.</p><button class="button button--gold" type="button" data-view="plans">See membership plans <span>↗</span></button></div>
-      <div class="membership-note"><span class="note-star">✦</span><strong>One world.<br>Many stories.</strong><small>Made for the moments<br>you make your own.</small></div>
-      <div class="membership-art" aria-hidden="true"><span class="membership-ring"></span><span class="membership-glow"></span><span class="membership-spark">✦</span></div>
+      <div class="membership-copy"><p class="eyebrow">YOUR WATCHLIST</p><h2>Keep your next watch close.</h2><p>Save upcoming titles to My List and find them here when you return.</p></div><button class="button button--outline" type="button" data-view="watchlist">Open My List</button>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-top"><a class="brand brand--footer" href="#home" data-view="home"><img class="brand-logo" src="assets/indflixs-entertainment-logo.png" alt="INDFLIXS Entertainment" width="170" height="58"><span class="brand-wordmark" hidden><span class="brand-mark">I</span><span>INDFLIXS</span></span></a><p>Stories worth staying in for.</p><div class="footer-social"><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="YouTube">yt</a><a href="#" aria-label="Facebook">fb</a></div></div>
-    <div class="footer-links"><a href="#" data-action="about">About us</a><a href="#" data-action="help">Help center</a><a href="#" data-action="terms">Terms of use</a><a href="#" data-action="privacy">Privacy</a><span>© 2025 INDFLIXS Entertainment</span></div>
-    <p class="demo-disclosure">Demo catalogue and membership prices are sample content. Playback, billing, and live streams require provider integrations.</p>
+    <div class="footer-top"><a class="brand brand--footer" href="#home" data-view="home"><img class="brand-logo" src="assets/indflixs-entertainment-logo.png" alt="INDFLIXS Entertainment" width="170" height="58"><span class="brand-wordmark" hidden><span class="brand-mark">I</span><span>INDFLIXS</span></span></a><p>Films. Series. Entertainment.</p><span class="footer-languages">Seven languages. One INDFLIXS.</span></div>
+    <div class="footer-links"><a href="#" data-action="about">About us</a><a href="#" data-action="help">Help center</a><a href="#" data-action="terms">Terms of use</a><a href="#" data-action="privacy">Privacy</a><span>© 2026 INDFLIXS Entertainment</span></div>
+    <p class="demo-disclosure">Upcoming programme preview. Release dates and audio options will be confirmed with each announcement.</p>
   </footer>
 
   <dialog class="modal detail-modal" id="detailDialog" aria-labelledby="detailTitle"><button class="modal-close" type="button" data-action="close-dialog" aria-label="Close">×</button><div id="detailContent"></div></dialog>
@@ -114,6 +121,7 @@
   <dialog class="modal compact-modal" id="profileDialog" aria-labelledby="profileTitle"><button class="modal-close" type="button" data-action="close-dialog" aria-label="Close">×</button><div id="profileContent"></div></dialog>
   <dialog class="modal compact-modal plans-modal" id="plansDialog" aria-labelledby="plansTitle"><button class="modal-close" type="button" data-action="close-dialog" aria-label="Close">×</button><div id="plansContent"></div></dialog>
   <dialog class="modal studio-modal" id="adminDialog" aria-labelledby="studioTitle"><button class="modal-close" type="button" data-action="close-dialog" aria-label="Close studio">×</button><div id="adminContent"></div></dialog>
+  <dialog class="modal compact-modal language-modal" id="languageDialog" aria-labelledby="languageTitle"><button class="modal-close" type="button" data-action="close-dialog" aria-label="Close languages">×</button><p class="eyebrow">CONTENT LANGUAGE</p><h2 class="modal-heading" id="languageTitle">Choose a language</h2><p class="modal-intro">Browse upcoming films, series and shows.</p><div class="language-options" id="languageOptions" role="radiogroup" aria-label="Content language"></div></dialog>
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

@@ -73,6 +73,16 @@ The storefront can be browsed without a working database using its local demo ca
 - Admin-only title listing, creation, editing, publishing, and removal through the Studio form/API
 - Parameterized MySQL queries, input validation, same-origin checks, security headers, and environment-based secrets
 
+## Upcoming slate and languages
+
+The 14 bundled artwork slots display `INDFLIXS Upcoming` with the supplied INDFLIXS Entertainment logo on every poster. These are programme previews: dates, cast and audio options are not yet confirmed. Existing artwork slugs and watchlist IDs are preserved.
+
+The Languages button and language shortcuts support Hindi, English, Tamil, Telugu, Bhojpuri, Kannada and Marathi. They filter content, retain the choice in this browser, and combine with category, genre, search and My List. This is a content-language selector; it does not translate the entire interface or add audio tracks to media.
+
+`public/catalog-data.js` is shared by the browser and Express to keep preview names and language metadata consistent. `GET /api/languages` lists the seven supported languages; `/api/catalog?language=Marathi` filters API results. Studio can assign multiple content languages and an upcoming/released status. Language metadata is stored in the existing tags column, so no schema alteration is needed.
+
+Fresh databases use the updated seed in `database/schema.sql`. If you already imported the earlier demo seed, optionally run `database/2026-11-27-upcoming-languages.sql` in MySQL Workbench. It only updates the bundled preview slots whose names are still demo/upcoming names and have no playback source. No live database migration is run automatically during deployment.
+
 ## API overview
 
 - `GET /api/health`, `GET /api/catalog`, `GET /api/catalog/:id`, `GET /api/plans`

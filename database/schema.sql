@@ -92,21 +92,21 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 ) ENGINE=InnoDB;
 
 INSERT INTO titles (slug, title, kind, category, description, release_year, age_rating, runtime_minutes, poster_theme, badge, tags, is_published) VALUES
-('the-quiet-crown', 'The Quiet Crown', 'series', 'Drama', 'A reluctant heir returns to a fading palace and finds that the family secret keeping the kingdom together may be the one thing that can bring it down.', 2025, 'U/A 16+', 48, 'amber', 'NEW SEASON', 'Original, Drama, Family', TRUE),
-('monsoon-letter', 'Monsoon Letter', 'movie', 'Romance', 'A misplaced letter takes a photographer back to the hill town she left behind, and to a love story she never quite finished.', 2025, 'U/A 13+', 112, 'rose', 'JUST ADDED', 'Romance, Drama, Award', TRUE),
-('suryagarh', 'Suryagarh', 'movie', 'Adventure', 'Two estranged sisters cross a sunlit desert to return a family heirloom before the last train leaves the station.', 2024, 'U/A 13+', 124, 'amber', 'TRENDING', 'Adventure, Family, Award', TRUE),
-('midnight-marine-drive', 'Midnight at Marine Drive', 'series', 'Mystery', 'One night, three strangers, and a city that remembers more than it lets on.', 2025, 'U/A 16+', 42, 'violet', 'TOP 10', 'Mystery, Drama, Romance', TRUE),
-('little-comet-club', 'Little Comet Club', 'series', 'Children', 'A curious group of young friends turns a rooftop telescope into a doorway to big ideas, brave teamwork, and a little cosmic mischief.', 2024, 'U', 22, 'teal', 'FAMILY PICK', 'Kids, Family, Adventure', TRUE),
-('raag-of-fire', 'Raag of Fire', 'movie', 'Music', 'A gifted tabla player and a classically trained singer find an unexpected rhythm while saving the music school that raised them.', 2024, 'U/A 13+', 118, 'crimson', NULL, 'Music, Romance, Drama', TRUE),
-('beyond-the-blue', 'Beyond the Blue', 'movie', 'Adventure', 'A coastal rescue team follows an impossible signal into deep water and discovers a choice that will change their lives.', 2025, 'U/A 13+', 106, 'blue', 'COMING SOON', 'Adventure, Family', TRUE),
-('the-last-dossier', 'The Last Dossier', 'series', 'Thriller', 'A meticulous archivist uncovers a case file that was never meant to be opened, then becomes the only person who can finish the story.', 2023, 'U/A 16+', 46, 'jade', 'AWARD WINNER', 'Thriller, Mystery, Award', TRUE),
-('rangrez', 'Rangrez', 'movie', 'Romance', 'A quiet painter and a lively wedding planner make a deal to help one another start over, and accidentally colour in the same future.', 2024, 'U/A 13+', 109, 'rose', NULL, 'Romance, Comedy, Family', TRUE),
-('the-green-room', 'The Green Room', 'live', 'Live Shows', 'An intimate live music night with rising voices, stripped-back performances, and a little room for the unexpected.', 2025, 'U/A 13+', 90, 'teal', 'LIVE TONIGHT', 'Live, Music', TRUE),
-('city-of-glass', 'City of Glass', 'series', 'Drama', 'A young architect returns home to restore a beloved theatre and begins to see her city, and her own ambitions, differently.', 2024, 'U/A 13+', 44, 'violet', NULL, 'Drama, Romance, Family', TRUE),
-('little-chef-big-dreams', 'Little Chef, Big Dreams', 'movie', 'Children', 'A fearless young cook brings a neighbourhood together one inventive lunchbox at a time.', 2023, 'U', 96, 'amber', 'KIDS FAVOURITE', 'Kids, Family, Comedy', TRUE),
-('unbound', 'Unbound', 'movie', 'Drama', 'A marathon runner from a small town learns that the finish line means something different to everyone waiting at home.', 2025, 'U/A 13+', 121, 'crimson', NULL, 'Drama, Sports, Award', TRUE),
-('front-row', 'Front Row', 'live', 'Live Shows', 'Artists, makers and storytellers share the songs and moments that changed everything in a warm, one-night-only session.', 2025, 'U/A 13+', 75, 'indigo', 'LIVE', 'Live, Music, Interview', TRUE)
-ON DUPLICATE KEY UPDATE title = VALUES(title), description = VALUES(description), is_published = VALUES(is_published);
+('the-quiet-crown', 'INDFLIXS Upcoming', 'series', 'Drama', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'amber', 'COMING SOON', 'Drama, Family, Hindi, Marathi', TRUE),
+('monsoon-letter', 'INDFLIXS Upcoming', 'movie', 'Romance', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'rose', 'COMING SOON', 'Romance, Drama, Hindi, English', TRUE),
+('suryagarh', 'INDFLIXS Upcoming', 'movie', 'Adventure', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'amber', 'COMING SOON', 'Adventure, Family, Hindi, Tamil', TRUE),
+('midnight-marine-drive', 'INDFLIXS Upcoming', 'series', 'Mystery', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'violet', 'COMING SOON', 'Mystery, Thriller, Hindi, Telugu', TRUE),
+('little-comet-club', 'INDFLIXS Upcoming', 'series', 'Kids', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'teal', 'COMING SOON', 'Kids, Family, Adventure, Hindi, English, Tamil', TRUE),
+('raag-of-fire', 'INDFLIXS Upcoming', 'movie', 'Music', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'crimson', 'COMING SOON', 'Music, Romance, Hindi, Bhojpuri', TRUE),
+('beyond-the-blue', 'INDFLIXS Upcoming', 'movie', 'Adventure', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'blue', 'COMING SOON', 'Adventure, Family, English, Telugu', TRUE),
+('the-last-dossier', 'INDFLIXS Upcoming', 'series', 'Thriller', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'jade', 'COMING SOON', 'Thriller, Mystery, Kannada, Tamil', TRUE),
+('rangrez', 'INDFLIXS Upcoming', 'movie', 'Romance', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'rose', 'COMING SOON', 'Romance, Comedy, Bhojpuri, Hindi', TRUE),
+('the-green-room', 'INDFLIXS Upcoming', 'live', 'Music', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'teal', 'COMING SOON', 'Live, Music, Hindi, Kannada', TRUE),
+('city-of-glass', 'INDFLIXS Upcoming', 'series', 'Drama', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'violet', 'COMING SOON', 'Drama, Romance, Marathi, Kannada', TRUE),
+('little-chef-big-dreams', 'INDFLIXS Upcoming', 'movie', 'Kids', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'amber', 'COMING SOON', 'Kids, Family, Comedy, Hindi, Marathi, English', TRUE),
+('unbound', 'INDFLIXS Upcoming', 'movie', 'Drama', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'crimson', 'COMING SOON', 'Drama, Sports, Tamil, Telugu', TRUE),
+('front-row', 'INDFLIXS Upcoming', 'live', 'Music', 'Release date, cast and programme details will be announced soon.', 2026, 'TBA', 0, 'indigo', 'COMING SOON', 'Live, Music, Bhojpuri, Marathi', TRUE)
+ON DUPLICATE KEY UPDATE title = VALUES(title), description = VALUES(description), tags = VALUES(tags), badge = VALUES(badge), is_published = VALUES(is_published);
 
 INSERT INTO plans (id, name, price_inr, billing_period, description, features, sort_order, is_active) VALUES
 ('silver', 'Silver', 99.00, 'month', 'A lovely way to get started.', 'HD on one screen|Watch across devices|Full story library', 1, TRUE),

@@ -1,26 +1,12 @@
 'use strict';
 
-const demoTitles = [
-  { id: 'quiet-crown', slug: 'the-quiet-crown', title: 'The Quiet Crown', kind: 'series', description: 'A reluctant heir returns to a fading palace and finds that the family secret keeping the kingdom together may be the one thing that can bring it down.', year: 2025, rating: 'U/A 16+', runtime: 48, theme: 'amber', badge: 'NEW SEASON', tags: ['Original', 'Drama', 'Family'], trending: true, new: true },
-  { id: 'monsoon-letter', slug: 'monsoon-letter', title: 'Monsoon Letter', kind: 'movie', description: 'A misplaced letter takes a photographer back to the hill town she left behind, and to a love story she never quite finished.', year: 2025, rating: 'U/A 13+', runtime: 112, theme: 'rose', badge: 'JUST ADDED', tags: ['Romance', 'Drama', 'Award'], trending: true, new: true, award: true },
-  { id: 'suryagarh', slug: 'suryagarh', title: 'Suryagarh', kind: 'movie', description: 'Two estranged sisters cross a sunlit desert to return a family heirloom before the last train leaves the station.', year: 2024, rating: 'U/A 13+', runtime: 124, theme: 'amber', badge: 'TRENDING', tags: ['Adventure', 'Family', 'Award'], trending: true, award: true },
-  { id: 'midnight-marine-drive', slug: 'midnight-marine-drive', title: 'Midnight at Marine Drive', kind: 'series', description: 'One night, three strangers, and a city that remembers more than it lets on.', year: 2025, rating: 'U/A 16+', runtime: 42, theme: 'violet', badge: 'TOP 10', tags: ['Mystery', 'Drama', 'Romance'], trending: true, new: true },
-  { id: 'little-comet-club', slug: 'little-comet-club', title: 'Little Comet Club', kind: 'series', description: 'A curious group of young friends turns a rooftop telescope into a doorway to big ideas, brave teamwork, and a little cosmic mischief.', year: 2024, rating: 'U', runtime: 22, theme: 'teal', badge: 'FAMILY PICK', tags: ['Kids', 'Family', 'Adventure'], trending: true },
-  { id: 'raag-of-fire', slug: 'raag-of-fire', title: 'Raag of Fire', kind: 'movie', description: 'A gifted tabla player and a classically trained singer find an unexpected rhythm while saving the music school that raised them.', year: 2024, rating: 'U/A 13+', runtime: 118, theme: 'crimson', tags: ['Music', 'Romance', 'Drama'], new: true },
-  { id: 'beyond-the-blue', slug: 'beyond-the-blue', title: 'Beyond the Blue', kind: 'movie', description: 'A coastal rescue team follows an impossible signal into deep water and discovers a choice that will change their lives.', year: 2025, rating: 'U/A 13+', runtime: 106, theme: 'blue', badge: 'COMING SOON', tags: ['Adventure', 'Family'], new: true },
-  { id: 'the-last-dossier', slug: 'the-last-dossier', title: 'The Last Dossier', kind: 'series', description: 'A meticulous archivist uncovers a case file that was never meant to be opened, then becomes the only person who can finish the story.', year: 2023, rating: 'U/A 16+', runtime: 46, theme: 'jade', badge: 'AWARD WINNER', tags: ['Thriller', 'Mystery', 'Award'], award: true },
-  { id: 'rangrez', slug: 'rangrez', title: 'Rangrez', kind: 'movie', description: 'A quiet painter and a lively wedding planner make a deal to help one another start over, and accidentally colour in the same future.', year: 2024, rating: 'U/A 13+', runtime: 109, theme: 'rose', tags: ['Romance', 'Comedy', 'Family'] },
-  { id: 'green-room', slug: 'the-green-room', title: 'The Green Room', kind: 'live', description: 'An intimate live music night with rising voices, stripped-back performances, and a little room for the unexpected.', year: 2025, rating: 'U/A 13+', runtime: 90, theme: 'teal', badge: 'LIVE TONIGHT', tags: ['Live', 'Music'], trending: true, new: true },
-  { id: 'city-of-glass', slug: 'city-of-glass', title: 'City of Glass', kind: 'series', description: 'A young architect returns home to restore a beloved theatre and begins to see her city, and her own ambitions, differently.', year: 2024, rating: 'U/A 13+', runtime: 44, theme: 'violet', tags: ['Drama', 'Romance', 'Family'] },
-  { id: 'little-chef', slug: 'little-chef-big-dreams', title: 'Little Chef, Big Dreams', kind: 'movie', description: 'A fearless young cook brings a neighbourhood together one inventive lunchbox at a time.', year: 2023, rating: 'U', runtime: 96, theme: 'amber', badge: 'KIDS FAVOURITE', tags: ['Kids', 'Family', 'Comedy'] },
-  { id: 'unbound', slug: 'unbound', title: 'Unbound', kind: 'movie', description: 'A marathon runner from a small town learns that the finish line means something different to everyone waiting at home.', year: 2025, rating: 'U/A 13+', runtime: 121, theme: 'crimson', tags: ['Drama', 'Sports', 'Award'], award: true },
-  { id: 'front-row', slug: 'front-row', title: 'Front Row', kind: 'live', description: 'Artists, makers and storytellers share the songs and moments that changed everything in a warm, one-night-only session.', year: 2025, rating: 'U/A 13+', runtime: 75, theme: 'indigo', badge: 'LIVE', tags: ['Live', 'Music', 'Interview'], trending: true }
-];
+const catalogueData = window.IndflixsCatalogue;
+const demoTitles = catalogueData.previews.map(catalogueData.normaliseTitle);
 
 const plans = [
-  { id: 'silver', name: 'Silver', price: 99, description: 'A lovely way to get started.', features: ['HD on one screen', 'Watch across devices', 'Full story library'] },
-  { id: 'gold', name: 'Gold', price: 199, description: 'For the stories you share.', features: ['Full HD on two screens', 'Downloads ready for integration', 'Profiles for the family', 'Full story library'] },
-  { id: 'signature', name: 'Signature', price: 399, description: 'A little more room for everyone.', features: ['4K-ready plan tier', 'Four screens', 'Kids profiles', 'Full story library'] }
+  { id: 'silver', name: 'Silver', price: 99, description: 'Essential access.', features: ['HD on one screen', 'Watch across devices', 'Full story library'] },
+  { id: 'gold', name: 'Gold', price: 199, description: 'A plan for two screens.', features: ['Full HD on two screens', 'Full catalogue access', 'Profiles for the family', 'Full story library'] },
+  { id: 'signature', name: 'Signature', price: 399, description: 'A plan for the family.', features: ['4K plan preview', 'Four screens', 'Kids profiles', 'Full story library'] }
 ];
 
 const state = {
@@ -28,6 +14,7 @@ const state = {
   view: 'home',
   filter: 'all',
   query: '',
+  language: catalogueData.languageIds.includes(localStorage.getItem('indflixs-language')) ? localStorage.getItem('indflixs-language') : 'all',
   listView: false,
   watchlist: new Set(readWatchlist()),
   user: null,
@@ -38,13 +25,13 @@ const state = {
 };
 
 const headings = {
-  home: ['HANDPICKED FOR YOU', 'A little something for every mood'],
-  movies: ['THE FEATURE COLLECTION', 'Movies made to stay with you'],
-  series: ['YOUR NEXT ALL-NIGHTER', 'Stories that keep unfolding'],
-  romance: ['A LITTLE CLOSER', 'For the romantics at heart'],
-  kids: ['LITTLE BIG WORLDS', 'Something lovely for everyone'],
-  live: ['RIGHT HERE, RIGHT NOW', 'Live shows and special nights'],
-  watchlist: ['SAVED FOR LATER', 'Your personal watchlist']
+  home: ['THE INDFLIXS SLATE', 'Coming soon'],
+  movies: ['UPCOMING RELEASES', 'Movies'],
+  series: ['UPCOMING RELEASES', 'Web Series'],
+  romance: ['UPCOMING RELEASES', 'Romance'],
+  kids: ['UPCOMING RELEASES', 'Kids & family'],
+  live: ['UPCOMING PROGRAMMES', 'Live Shows'],
+  watchlist: ['YOUR SAVED TITLES', 'My List']
 };
 
 const posterThemes = new Set(['amber', 'rose', 'violet', 'teal', 'crimson', 'blue', 'jade', 'indigo']);
@@ -101,7 +88,40 @@ function themeName(theme) {
 }
 
 function prettyKind(kind) {
-  return kind === 'series' ? 'Series' : kind === 'live' ? 'Live show' : 'Movie';
+  return kind === 'series' ? 'Web Series' : kind === 'live' ? 'Live Show' : 'Movie';
+}
+
+function isUpcoming(item) { return item.releaseStatus === 'upcoming'; }
+
+function languageText(item) { return (item.languages || []).join(' · ') || 'Languages to be announced'; }
+
+function titleCount(count) { return count + (count === 1 ? ' title' : ' titles'); }
+
+function updateHomeVisibility() {
+  const home = state.view === 'home' && !state.query;
+  document.querySelector('.hero').hidden = !home || state.language !== 'all';
+  document.querySelector('.welcome-strip').hidden = !home;
+  document.querySelector('.membership-band').hidden = !home;
+}
+
+function renderLanguages() {
+  const choices = [{ id: 'all', native: 'All languages' }, ...catalogueData.languages];
+  document.getElementById('languageButtonLabel').textContent = state.language === 'all' ? 'Languages' : state.language;
+  document.getElementById('languageOptions').innerHTML = choices.map((language) => '<button type="button" role="radio" aria-checked="' + String(state.language === language.id) + '" class="language-option' + (state.language === language.id ? ' is-selected' : '') + '" data-language="' + escapeHtml(language.id) + '"><span class="language-native">' + escapeHtml(language.native) + '</span><span>' + escapeHtml(language.id === 'all' ? 'Browse every language' : language.id) + '</span><span class="language-check" aria-hidden="true">' + (state.language === language.id ? '✓' : '') + '</span></button>').join('');
+  document.getElementById('languageStrip').innerHTML = catalogueData.languages.map((language) => '<button type="button" class="language-shortcut' + (state.language === language.id ? ' is-selected' : '') + '" data-language="' + language.id + '">' + language.id + '</button>').join('');
+  const active = document.getElementById('activeLanguage');
+  active.hidden = state.language === 'all';
+  active.innerHTML = state.language === 'all' ? '' : '<span>Showing ' + escapeHtml(state.language) + ' titles</span><button type="button" data-language="all" aria-label="Show all languages">Clear language ×</button>';
+}
+
+function selectLanguage(language) {
+  if (language !== 'all' && !catalogueData.languageIds.includes(language)) return;
+  state.language = language;
+  localStorage.setItem('indflixs-language', language);
+  closeDialog('languageDialog');
+  updateHomeVisibility();
+  renderCatalog();
+  document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function prettyRuntime(minutes) {
@@ -136,32 +156,30 @@ function createPoster(item, presentation = 'card') {
     : (Object.hasOwn(posterArtwork, slug) ? posterArtwork[slug] : null);
   const initials = String(item.title || 'INDFLIXS').split(/\s+/).map((word) => word[0]).slice(0, 2).join('').toUpperCase();
   const image = imagePath ? '<img class="poster-image" src="' + imagePath + '" alt="" loading="' + (presentation === 'card' ? 'lazy' : 'eager') + '" decoding="async" data-poster-slug="' + escapeHtml(slug) + '">' : '';
-  const label = presentation === 'card' ? '<span class="poster-label"><small>INDFLIXS ORIGINAL</small><strong>' + escapeHtml(item.title) + '</strong></span>' : '';
+  const label = presentation === 'card' ? '<span class="poster-label"><img class="poster-brand" src="assets/indflixs-entertainment-logo.png" alt="" width="132" height="45"><span class="poster-release">' + (isUpcoming(item) ? 'UPCOMING' : 'INDFLIXS') + '</span></span>' : '';
   return '<div class="poster-art theme-' + themeName(item.theme) + (imagePath ? ' poster-art--image' : ' poster-art--fallback') + '" aria-hidden="true">' + image + '<span class="poster-monogram">' + escapeHtml(initials) + '</span><span class="poster-shade"></span>' + label + '</div>';
 }
 
 function cardMarkup(item) {
   const watched = state.watchlist.has(String(item.id));
-  const badge = item.badge ? '<span class="poster-badge">' + escapeHtml(item.badge) + '</span>' : '';
-  return '<article class="title-card" tabindex="0" role="button" aria-label="More about ' + escapeHtml(item.title) + '" data-title-id="' + escapeHtml(item.id) + '">' +
+  const badge = '<span class="poster-badge">' + escapeHtml(prettyKind(item.kind)) + '</span>';
+  const accessibleTitle = item.title + ', ' + prettyKind(item.kind) + ', ' + languageText(item);
+  const primaryAction = isUpcoming(item) ? 'details' : 'play';
+  return '<article class="title-card" tabindex="0" role="button" aria-label="More about ' + escapeHtml(accessibleTitle) + '" data-title-id="' + escapeHtml(item.id) + '" data-languages="' + escapeHtml((item.languages || []).join(',')) + '">' +
     '<div class="poster-wrap">' + createPoster(item) + badge +
-    '<div class="card-overlay"><button type="button" data-action="play" data-title-id="' + escapeHtml(item.id) + '" aria-label="Play ' + escapeHtml(item.title) + '">▶</button><button type="button" data-action="watchlist" data-title-id="' + escapeHtml(item.id) + '" aria-label="' + (watched ? 'Remove from' : 'Add to') + ' My List">' + (watched ? '♥' : '＋') + '</button></div></div>' +
-    '<div class="card-copy"><div class="card-title-line"><span class="card-title">' + escapeHtml(item.title) + '</span><span class="card-rating">' + escapeHtml(item.rating || 'U/A') + '</span></div>' +
-    '<p class="card-meta">' + escapeHtml(prettyKind(item.kind)) + '<span class="meta-sep">·</span>' + escapeHtml(item.year) + '<span class="meta-sep">·</span>' + escapeHtml(prettyRuntime(item.runtime)) + '</p></div></article>';
+    '<div class="card-overlay"><button type="button" data-action="' + primaryAction + '" data-title-id="' + escapeHtml(item.id) + '" aria-label="' + (isUpcoming(item) ? 'View details of ' : 'Play ') + escapeHtml(accessibleTitle) + '">' + (isUpcoming(item) ? 'i' : '▶') + '</button><button type="button" data-action="watchlist" data-title-id="' + escapeHtml(item.id) + '" aria-label="' + (watched ? 'Remove from' : 'Add to') + ' My List">' + (watched ? '♥' : '＋') + '</button></div></div>' +
+    '<div class="card-copy"><div class="card-title-line"><span class="card-title">' + escapeHtml(item.title) + '</span></div><p class="card-category">' + escapeHtml(item.category || prettyKind(item.kind)) + '</p><p class="card-meta">' + escapeHtml(languageText(item)) + '</p></div></article>';
 }
 
 function titleGroups() {
   const visible = filterTitles();
   if (state.query || state.view !== 'home') return visible.length ? [{ label: state.query ? 'Search results' : (headings[state.view] || headings.home)[1], items: visible }] : [];
-  if (state.filter !== 'all') return visible.length ? [{ label: filterLabel(state.filter), items: visible }] : [];
   const groups = [
-    { label: 'Trending in India', items: state.titles.filter((item) => item.trending) },
-    { label: 'New stories, just added', items: state.titles.filter((item) => item.new) },
-    { label: 'A little romance', items: state.titles.filter((item) => hasTag(item, 'Romance')) },
-    { label: 'For little explorers', items: state.titles.filter((item) => hasTag(item, 'Kids')) },
-    { label: 'Live, in the moment', items: state.titles.filter((item) => item.kind === 'live') }
+    { label: 'Upcoming movies', items: visible.filter((item) => item.kind === 'movie') },
+    { label: 'Upcoming series', items: visible.filter((item) => item.kind === 'series') },
+    { label: 'Live & music', items: visible.filter((item) => item.kind === 'live') }
   ];
-  return groups.map((group) => ({ label: group.label, items: takeFilter(group.items) })).filter((group) => group.items.length);
+  return groups.filter((group) => group.items.length);
 }
 
 function hasTag(item, tag) {
@@ -169,14 +187,11 @@ function hasTag(item, tag) {
 }
 
 function takeFilter(items) {
-  if (state.filter === 'new') return items.filter((item) => item.new);
-  if (state.filter === 'trending') return items.filter((item) => item.trending);
-  if (state.filter === 'award') return items.filter((item) => item.award || hasTag(item, 'Award'));
-  return items;
+  return state.filter === 'all' ? items : items.filter((item) => hasTag(item, state.filter));
 }
 
 function filterLabel(filter) {
-  return filter === 'new' ? 'Just added' : filter === 'trending' ? 'Trending now' : filter === 'award' ? 'Award winners' : 'For you';
+  return filter === 'all' ? 'All genres' : filter.charAt(0).toUpperCase() + filter.slice(1);
 }
 
 function filterTitles() {
@@ -187,36 +202,37 @@ function filterTitles() {
   else if (state.view === 'kids') items = items.filter((item) => hasTag(item, 'Kids'));
   else if (state.view === 'live') items = items.filter((item) => item.kind === 'live');
   else if (state.view === 'watchlist') items = items.filter((item) => state.watchlist.has(String(item.id)));
+  if (state.language !== 'all') items = items.filter((item) => (item.languages || []).includes(state.language));
   if (state.query) {
     const query = state.query.toLowerCase();
-    items = items.filter((item) => [item.title, item.description, item.kind, ...(item.tags || [])].join(' ').toLowerCase().includes(query));
+    items = items.filter((item) => [item.title, item.description, item.kind, item.category, ...(item.tags || []), ...(item.languages || [])].join(' ').toLowerCase().includes(query));
   }
-  if (state.view !== 'home') items = takeFilter(items);
-  return items;
+  return takeFilter(items);
 }
 
 function renderCatalog() {
   const [eyebrow, heading] = headings[state.view] || headings.home;
   const groups = titleGroups();
-  document.getElementById('catalogEyebrow').textContent = state.query ? 'FIND YOUR NEXT FAVOURITE' : eyebrow;
-  document.getElementById('catalogHeading').textContent = state.query ? 'Stories for “' + state.query + '”' : heading;
-  document.getElementById('catalogCount').textContent = state.query ? groups.reduce((sum, group) => sum + group.items.length, 0) + ' titles' : '';
+  document.getElementById('catalogEyebrow').textContent = state.query ? 'CATALOGUE SEARCH' : eyebrow;
+  document.getElementById('catalogHeading').textContent = state.query ? 'Search results for “' + state.query + '”' : heading;
+  document.getElementById('catalogCount').textContent = titleCount(filterTitles().length);
   const container = document.getElementById('catalogRows');
-  container.innerHTML = groups.map((group) => '<section class="content-row"><div class="row-heading"><h3>' + escapeHtml(group.label) + '</h3><small>' + group.items.length + (group.items.length === 1 ? ' story' : ' stories') + '</small></div><div class="card-grid' + (state.listView ? ' card-grid--list' : '') + '">' + group.items.map(cardMarkup).join('') + '</div></section>').join('');
+  const rails = state.view === 'home' && !state.query && !state.listView;
+  container.innerHTML = groups.map((group) => '<section class="content-row"><div class="row-heading"><h3>' + escapeHtml(group.label) + '</h3><div class="row-actions"><small>' + titleCount(group.items.length) + '</small>' + (rails ? '<button type="button" data-row-direction="-1" aria-label="Previous ' + escapeHtml(group.label) + '">‹</button><button type="button" data-row-direction="1" aria-label="Next ' + escapeHtml(group.label) + '">›</button>' : '') + '</div></div><div class="card-grid' + (state.listView ? ' card-grid--list' : rails ? ' card-grid--rail' : '') + '">' + group.items.map(cardMarkup).join('') + '</div></section>').join('');
   document.getElementById('emptyState').hidden = groups.length > 0;
   document.getElementById('filterBar').hidden = Boolean(state.query);
   document.querySelectorAll('[data-filter]').forEach((button) => button.classList.toggle('is-selected', button.dataset.filter === state.filter));
+  renderLanguages();
 }
 
 function setView(view, shouldScroll) {
   if (view === 'plans') { openPlans(); return; }
   state.view = headings[view] ? view : 'home';
   state.filter = 'all';
+  state.query = '';
+  document.getElementById('searchInput').value = '';
   document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('is-active', button.dataset.view === state.view));
-  const home = state.view === 'home';
-  document.querySelector('.hero').hidden = !home;
-  document.querySelector('.welcome-strip').hidden = !home;
-  document.querySelector('.membership-band').hidden = !home;
+  updateHomeVisibility();
   renderCatalog();
   closeMenu();
   if (shouldScroll) document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -227,7 +243,8 @@ function openDetail(id) {
   if (!item) return;
   const tags = (item.tags || []).map((tag) => '<span class="tag-pill">' + escapeHtml(tag) + '</span>').join('');
   const watched = state.watchlist.has(String(item.id));
-  document.getElementById('detailContent').innerHTML = '<div class="detail-hero">' + createPoster(item, 'detail') + '<div class="detail-hero-copy"><p class="eyebrow">' + escapeHtml(item.badge || 'INDFLIXS ORIGINAL') + '</p><h2 id="detailTitle">' + escapeHtml(item.title) + '</h2><div class="detail-meta"><span>' + escapeHtml(item.year) + '</span><span>' + escapeHtml(item.rating || 'U/A 13+') + '</span><span>' + escapeHtml(prettyKind(item.kind)) + '</span><span>' + escapeHtml(prettyRuntime(item.runtime)) + '</span></div><p class="detail-description">' + escapeHtml(item.description) + '</p><div class="detail-actions"><button class="button button--gold" type="button" data-action="play" data-title-id="' + escapeHtml(item.id) + '">▶ Play</button><button class="button button--outline" type="button" data-action="watchlist" data-title-id="' + escapeHtml(item.id) + '">' + (watched ? '♥ In My List' : '＋ My List') + '</button></div></div></div><div class="detail-bottom">' + tags + '</div>';
+  const primary = isUpcoming(item) ? '<button class="button button--gold" type="button" disabled>Coming soon</button>' : '<button class="button button--gold" type="button" data-action="play" data-title-id="' + escapeHtml(item.id) + '">Play</button>';
+  document.getElementById('detailContent').innerHTML = '<div class="detail-hero">' + createPoster(item, 'detail') + '<div class="detail-hero-copy"><p class="eyebrow">' + escapeHtml(item.category || 'INDFLIXS ENTERTAINMENT') + '</p><h2 id="detailTitle">' + escapeHtml(item.title) + '</h2><div class="detail-meta"><span>' + (isUpcoming(item) ? 'Upcoming' : escapeHtml(item.year)) + '</span><span>' + escapeHtml(prettyKind(item.kind)) + '</span></div><p class="detail-description">' + escapeHtml(item.description) + '</p><p class="detail-languages">' + escapeHtml(languageText(item)) + '</p><div class="detail-actions">' + primary + '<button class="button button--outline" type="button" data-action="watchlist" data-title-id="' + escapeHtml(item.id) + '">' + (watched ? '✓ In My List' : '＋ My List') + '</button></div></div></div><div class="detail-bottom">' + tags + '</div>';
   showDialog('detailDialog');
 }
 
@@ -236,8 +253,8 @@ function openPlayer(id) {
   if (!item) return;
   const media = item.playbackUrl && /^https:\/\//i.test(item.playbackUrl)
     ? '<video class="player-video" controls playsinline autoplay src="' + escapeHtml(item.playbackUrl) + '"></video>'
-    : '<div class="player-screen">' + createPoster(item, 'player') + '<div class="player-message"><span class="play-disc">▶</span><h2>Ready when your story is.</h2><p>This title has no licensed playback source connected yet. Add a provider playback URL in Studio to enable the player. No stream will start in this demo.</p></div></div>';
-  document.getElementById('playerContent').innerHTML = media + '<div class="player-caption">' + escapeHtml(item.title) + ' <span>·</span> Playback integration preview</div>';
+    : '<div class="player-screen">' + createPoster(item, 'player') + '<div class="player-message"><h2>Coming soon</h2><p>Release date and playback details will be announced. Save this title to My List to find it later.</p></div></div>';
+  document.getElementById('playerContent').innerHTML = media + '<div class="player-caption">' + escapeHtml(item.title) + '</div>';
   closeDialog('detailDialog');
   showDialog('playerDialog');
 }
@@ -272,7 +289,7 @@ function openAuth(mode) {
 function renderAuth(message) {
   const registering = state.authMode === 'register';
   const content = document.getElementById('authContent');
-  content.innerHTML = '<p class="eyebrow">WELCOME TO INDFLIXS</p><h2 class="modal-heading" id="authTitle">' + (registering ? 'Your next story starts here.' : 'Good to have you back.') + '</h2><p class="modal-intro">' + (registering ? 'Create your account to keep your profiles and watchlist together.' : 'Sign in to pick up right where you left off.') + '</p><form class="form-stack" id="authForm" data-auth-mode="' + (registering ? 'register' : 'login') + '">' +
+  content.innerHTML = '<p class="eyebrow">WELCOME TO INDFLIXS</p><h2 class="modal-heading" id="authTitle">' + (registering ? 'Create an INDFLIXS account' : 'Sign in to INDFLIXS') + '</h2><p class="modal-intro">' + (registering ? 'Create your account to keep your profiles and watchlist together.' : 'Sign in to pick up right where you left off.') + '</p><form class="form-stack" id="authForm" data-auth-mode="' + (registering ? 'register' : 'login') + '">' +
     (registering ? '<label class="form-field">Your name<input name="name" autocomplete="name" required maxlength="100" placeholder="Aarti Sharma"></label>' : '') +
     '<label class="form-field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label class="form-field">Password<input name="password" type="password" autocomplete="' + (registering ? 'new-password' : 'current-password') + '" required minlength="' + (registering ? '12' : '1') + '" maxlength="128" placeholder="' + (registering ? 'At least 12 characters' : 'Your password') + '"></label>' +
     (registering ? '<p class="form-hint">Use at least 12 characters. Account creation requires the local MySQL backend.</p>' : '') +
@@ -379,7 +396,7 @@ function openPlans() {
 
 function renderPlans() {
   const cards = plans.map((plan) => '<article class="plan-card' + (plan.id === 'gold' ? ' plan-card--featured' : '') + '"><div class="plan-head"><h3>' + escapeHtml(plan.name) + '</h3><div class="plan-price">₹' + escapeHtml(plan.price) + '<small> / month</small></div></div><p>' + escapeHtml(plan.description) + '</p><div class="plan-features">' + plan.features.map((feature) => '<span>✦ ' + escapeHtml(feature) + '</span>').join('') + '</div><button class="button ' + (plan.id === 'gold' ? 'button--gold' : 'button--outline') + ' button--small" type="button" data-action="checkout" data-plan-id="' + escapeHtml(plan.id) + '">Choose ' + escapeHtml(plan.name) + '</button></article>').join('');
-  document.getElementById('plansContent').innerHTML = '<p class="eyebrow">SIMPLE MEMBERSHIP</p><h2 class="modal-heading" id="plansTitle">Your stories, your way.</h2><p class="modal-intro">Sample plans for the demo storefront. Choose a tier to see the integration notice.</p><div class="plan-grid">' + cards + '</div><p class="plan-note">Sample prices only. Checkout is not connected and no payment is taken. Resolution, downloads and screens need to be confirmed with the streaming provider.</p>';
+  document.getElementById('plansContent').innerHTML = '<p class="eyebrow">SIMPLE MEMBERSHIP</p><h2 class="modal-heading" id="plansTitle">Membership plans</h2><p class="modal-intro">Plan previews. Final membership details will be announced before launch.</p><div class="plan-grid">' + cards + '</div><p class="plan-note">Sample prices only. Checkout is not connected and no payment is taken. Resolution, downloads and screens need to be confirmed with the streaming provider.</p>';
 }
 
 function openAdmin() {
@@ -391,7 +408,15 @@ function openAdmin() {
 
 function renderAdmin(message) {
   const content = document.getElementById('adminContent');
-  content.innerHTML = '<p class="eyebrow">INDFLIXS CONTENT STUDIO</p><h2 class="modal-heading" id="studioTitle">Manage the catalogue.</h2><p class="modal-intro">Create, edit or unpublish titles. A licensed HTTPS playback URL is optional; no upload or media hosting is included.</p><div class="studio-layout"><section><h3 class="row-heading">Catalogue <small id="adminStatus">Loading…</small></h3><div class="studio-list" id="studioList"></div></section><form id="titleForm" class="form-stack"><input type="hidden" name="id"><label class="form-field">Title<input name="title" required maxlength="180"></label><div class="studio-form-row"><label class="form-field">Type<select name="kind"><option value="movie">Movie</option><option value="series">Web Series</option><option value="live">Live Show</option></select></label><label class="form-field">Category<input name="category" value="Featured" maxlength="60"></label></div><label class="form-field">Description<textarea name="description" required minlength="12" maxlength="4000"></textarea></label><div class="studio-form-row"><label class="form-field">Year<input name="year" type="number" min="1888" max="2100" value="2025" required></label><label class="form-field">Runtime (min)<input name="runtime" type="number" min="0" max="600" value="100"></label></div><label class="form-field">Tags, comma separated<input name="tags" placeholder="Drama, Romance, Award"></label><div class="studio-form-row"><label class="form-field">Poster theme<select name="theme"><option>amber</option><option>rose</option><option>violet</option><option>teal</option><option>crimson</option><option>blue</option><option>jade</option><option>indigo</option></select></label><label class="form-field">Age rating<input name="rating" value="U/A 13+" maxlength="24"></label></div><div class="studio-form-row"><label class="form-field">Badge<input name="badge" maxlength="40" placeholder="NEW SEASON"></label><span></span></div><label class="form-field">HTTPS playback URL<input name="playbackUrl" type="url" placeholder="https://…"><small class="form-hint">Leave blank to show the integration-ready player screen.</small></label><label class="form-checkbox"><input name="published" type="checkbox" checked> Published in the catalogue</label><p class="form-message" id="studioMessage">' + escapeHtml(message || '') + '</p><div class="hero-actions"><button class="button button--gold" type="submit">Save title</button><button class="button button--quiet" type="button" data-action="reset-title-form">Clear</button></div></form></div>';
+  content.innerHTML = '<p class="eyebrow">INDFLIXS CONTENT STUDIO</p><h2 class="modal-heading" id="studioTitle">Manage the catalogue.</h2><p class="modal-intro">Create, edit or unpublish titles. A licensed HTTPS playback URL is optional; no upload or media hosting is included.</p><div class="studio-layout"><section><h3 class="row-heading">Catalogue <small id="adminStatus">Loading…</small></h3><div class="studio-list" id="studioList"></div></section><form id="titleForm" class="form-stack"><input type="hidden" name="id"><label class="form-field">Title<input name="title" required maxlength="180"></label><div class="studio-form-row"><label class="form-field">Type<select name="kind"><option value="movie">Movie</option><option value="series">Web Series</option><option value="live">Live Show</option></select></label><label class="form-field">Category<input name="category" value="Featured" maxlength="60"></label></div><label class="form-field">Description<textarea name="description" required minlength="12" maxlength="4000"></textarea></label><div class="studio-form-row"><label class="form-field">Year<input name="year" type="number" min="1888" max="2100" value="2026" required></label><label class="form-field">Runtime (min)<input name="runtime" type="number" min="0" max="600" value="100"></label></div><label class="form-field">Tags, comma separated<input name="tags" placeholder="Drama, Romance"></label><div class="studio-form-row"><label class="form-field">Poster theme<select name="theme"><option>amber</option><option>rose</option><option>violet</option><option>teal</option><option>crimson</option><option>blue</option><option>jade</option><option>indigo</option></select></label><label class="form-field">Age rating<input name="rating" value="U/A 13+" maxlength="24"></label></div><div class="studio-form-row"><label class="form-field">Badge<input name="badge" maxlength="40" placeholder="NEW SEASON"></label><span></span></div><label class="form-field">HTTPS playback URL<input name="playbackUrl" type="url" placeholder="https://…"><small class="form-hint">Leave blank to show the integration-ready player screen.</small></label><label class="form-checkbox"><input name="published" type="checkbox" checked> Published in the catalogue</label><p class="form-message" id="studioMessage">' + escapeHtml(message || '') + '</p><div class="hero-actions"><button class="button button--gold" type="submit">Save title</button><button class="button button--quiet" type="button" data-action="reset-title-form">Clear</button></div></form></div>';
+  const form = document.getElementById('titleForm');
+  form.insertAdjacentHTML('afterbegin', '<input type="hidden" name="slug">');
+  const languageOptions = catalogueData.languages.map((language) => '<option value="' + language.id + '">' + language.id + ' — ' + language.native + '</option>').join('');
+  form.elements.tags.closest('label').insertAdjacentHTML('beforebegin', '<label class="form-field">Content languages<select class="studio-languages" name="languages" multiple size="7">' + languageOptions + '</select><small class="form-hint">Choose the planned audio languages. Hold Ctrl to select more than one.</small></label><label class="form-field">Release status<select name="releaseStatus"><option value="upcoming">Upcoming</option><option value="released">Released</option></select></label>');
+  form.elements.title.value = 'INDFLIXS Upcoming';
+  form.elements.year.value = 2026;
+  form.elements.runtime.value = 0;
+  form.elements.rating.value = 'TBA';
 }
 
 async function loadAdminTitles() {
@@ -422,6 +447,7 @@ function editTitle(id) {
   const form = document.getElementById('titleForm');
   if (!item || !form) return;
   form.elements.id.value = item.id;
+  form.elements.slug.value = item.slug || '';
   form.elements.title.value = item.title;
   form.elements.kind.value = item.kind;
   form.elements.category.value = item.category || 'Featured';
@@ -429,6 +455,8 @@ function editTitle(id) {
   form.elements.year.value = item.year;
   form.elements.runtime.value = item.runtime;
   form.elements.tags.value = (item.tags || []).join(', ');
+  Array.from(form.elements.languages.options).forEach((option) => { option.selected = (item.languages || []).includes(option.value); });
+  form.elements.releaseStatus.value = isUpcoming(item) ? 'upcoming' : 'released';
   form.elements.theme.value = themeName(item.theme);
   form.elements.rating.value = item.rating || 'U/A 13+';
   form.elements.badge.value = item.badge || '';
@@ -442,17 +470,21 @@ function resetTitleForm() {
   if (!form) return;
   form.reset();
   form.elements.id.value = '';
-  form.elements.year.value = 2025;
-  form.elements.runtime.value = 100;
+  form.elements.slug.value = '';
+  form.elements.title.value = 'INDFLIXS Upcoming';
+  form.elements.year.value = 2026;
+  form.elements.runtime.value = 0;
+  form.elements.rating.value = 'TBA';
   form.elements.category.value = 'Featured';
   form.elements.theme.value = 'amber';
   form.elements.published.checked = true;
 }
 
 async function saveTitle(form) {
-  const values = Object.fromEntries(new FormData(form).entries());
+  const formData = new FormData(form);
+  const values = Object.fromEntries(formData.entries());
   const id = values.id;
-  const payload = { ...values, year: Number(values.year), runtime: Number(values.runtime), tags: values.tags, published: values.published === 'on' };
+  const payload = { ...values, languages: formData.getAll('languages'), year: Number(values.year), runtime: Number(values.runtime), tags: values.tags, published: values.published === 'on' };
   const message = document.getElementById('studioMessage');
   try {
     const response = await fetch('/api/admin/titles' + (id ? '/' + encodeURIComponent(id) : ''), {
@@ -491,12 +523,7 @@ async function loadCatalog() {
     if (!response.ok) return;
     const result = await response.json();
     if (Array.isArray(result.items) && result.items.length) {
-      state.titles = result.items;
-      state.titles.forEach((item) => {
-        item.new = item.badge === 'NEW SEASON' || item.badge === 'JUST ADDED' || item.badge === 'COMING SOON';
-        item.trending = item.badge === 'TRENDING' || item.badge === 'TOP 10' || item.kind === 'live';
-        item.award = hasTag(item, 'Award') || item.badge === 'AWARD WINNER';
-      });
+      state.titles = result.items.map(catalogueData.normaliseTitle);
       renderCatalog();
     }
   } catch { /* The frontend demo catalogue is available when MySQL is not configured. */ }
@@ -510,6 +537,20 @@ function closeMenu() {
 }
 
 document.addEventListener('click', (event) => {
+  const searchBox = event.target.closest('.search-box');
+  if (searchBox && window.innerWidth <= 600) {
+    searchBox.classList.add('is-open');
+    document.getElementById('searchInput').focus();
+    return;
+  }
+  const languageButton = event.target.closest('[data-language]');
+  if (languageButton) { selectLanguage(languageButton.dataset.language); return; }
+  const rowButton = event.target.closest('[data-row-direction]');
+  if (rowButton) {
+    const row = rowButton.closest('.content-row').querySelector('.card-grid');
+    row.scrollBy({ left: row.clientWidth * .75 * Number(rowButton.dataset.rowDirection), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    return;
+  }
   const viewButton = event.target.closest('[data-view]');
   if (viewButton) {
     event.preventDefault();
@@ -530,9 +571,18 @@ document.addEventListener('click', (event) => {
     const id = actionButton.dataset.titleId;
     if (action === 'close-dialog') actionButton.closest('dialog').close();
     else if (action === 'play') openPlayer(id);
+    else if (action === 'details') openDetail(id);
     else if (action === 'watchlist') toggleWatchlist(id);
     else if (action === 'hero-play') openPlayer(document.querySelector('.hero').dataset.titleSlug || 'the-quiet-crown');
     else if (action === 'hero-details') openDetail(document.querySelector('.hero').dataset.titleSlug || 'the-quiet-crown');
+    else if (action === 'hero-save') { const item = titleById(document.querySelector('.hero').dataset.titleSlug); if (item) toggleWatchlist(item.id); }
+    else if (action === 'languages') { renderLanguages(); closeMenu(); showDialog('languageDialog'); }
+    else if (action === 'clear-filters') {
+      state.filter = 'all'; state.query = ''; state.language = 'all';
+      localStorage.setItem('indflixs-language', 'all');
+      document.getElementById('searchInput').value = '';
+      updateHomeVisibility(); renderCatalog();
+    }
     else if (action === 'auth') openAuth('login');
     else if (action === 'profiles') openProfiles();
     else if (action === 'auth-toggle') { state.authMode = state.authMode === 'login' ? 'register' : 'login'; renderAuth(); }
@@ -582,6 +632,12 @@ document.addEventListener('keydown', (event) => {
     search.focus();
   }
   if (event.key === 'Enter' && event.target.classList.contains('title-card')) openDetail(event.target.dataset.titleId);
+  if (event.target.closest('#languageOptions') && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+    event.preventDefault();
+    const choices = Array.from(document.querySelectorAll('#languageOptions [data-language]'));
+    const direction = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+    choices[(choices.indexOf(event.target.closest('[data-language]')) + direction + choices.length) % choices.length].focus();
+  }
 });
 
 document.getElementById('searchInput').addEventListener('focus', (event) => event.target.closest('.search-box').classList.add('is-open'));
@@ -590,18 +646,7 @@ document.getElementById('searchInput').addEventListener('blur', (event) => {
 });
 document.getElementById('searchInput').addEventListener('input', (event) => {
   state.query = event.target.value.trim();
-  if (state.query) {
-    state.view = 'home';
-    document.querySelectorAll('.nav-link').forEach((button) => button.classList.remove('is-active'));
-    document.querySelector('.hero').hidden = true;
-    document.querySelector('.welcome-strip').hidden = true;
-    document.querySelector('.membership-band').hidden = true;
-  } else {
-    document.querySelector('.hero').hidden = false;
-    document.querySelector('.welcome-strip').hidden = false;
-    document.querySelector('.membership-band').hidden = false;
-    document.querySelector('.nav-link[data-view="home"]').classList.add('is-active');
-  }
+  updateHomeVisibility();
   renderCatalog();
 });
 
@@ -624,6 +669,7 @@ async function initializeUser() {
   } catch { /* Continue in local demo mode. */ }
 }
 
+updateHomeVisibility();
 renderCatalog();
 loadCatalog();
 initializeUser();
