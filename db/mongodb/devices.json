@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "device_current",
+    "id": "device_current",
+    "name": "Chrome Browser on Windows",
+    "type": "browser",
+    "lastUsed": "Today",
+    "current": true
+  },
+  {
+    "_id": "device_mobile",
+    "id": "device_mobile",
+    "name": "Mobile Phone",
+    "type": "mobile",
+    "lastUsed": "11 Days Ago",
+    "current": false
+  },
+  {
+    "_id": "device_web",
+    "id": "device_web",
+    "name": "Web Browser",
+    "type": "browser",
+    "lastUsed": "Today",
+    "current": false
+  }
+]

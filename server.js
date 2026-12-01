@@ -1,486 +1,742 @@
-'use strict';
+const express = require("express");
+const cors = require("cors");
+const multer = require("multer");
+const fs = require("fs");
+const path = require("path");
 
-require('dotenv').config();
+try {
+  require("dotenv").config();
+} catch {
+  /* dotenv is optional in deployed environments */
+}
 
-const express = require('express');
-const mysql = require('mysql2/promise');
-const bcrypt = require('bcryptjs');
-const { createHash, randomBytes } = require('node:crypto');
-const path = require('node:path');
-const catalogueData = require('./public/catalog-data');
+let nodemailer = null;
+try {
+  nodemailer = require("nodemailer");
+} catch {
+  nodemailer = null;
+}
+
+let MongoClient = null;
+try {
+  ({ MongoClient } = require("mongodb"));
+} catch {
+  MongoClient = null;
+}
 
 const app = express();
-const publicDir = path.join(__dirname, 'public');
-const port = Number(process.env.PORT || 3000);
-const sessionHours = 12;
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: Number(process.env.DB_PORT || 3306),
-  database: process.env.DB_NAME || 'indflixs_ott',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  charset: 'utf8mb4'
-});
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI || "";
+const MONGODB_DB = process.env.MONGODB_DB || "vglopixs";
+const MONGO_COLLECTIONS = ["users", "profiles", "plans", "titles", "subscriptions", "watchlist", "continueWatching", "watchedVideos", "likes", "devices", "thankYouEmails"];
+let mongoClientPromise = null;
+let mongoSeedPromise = null;
+const requestBuckets = new Map();
 
-const themes = new Set(['amber', 'rose', 'violet', 'teal', 'crimson', 'blue', 'jade', 'indigo']);
-const kinds = new Set(['movie', 'series', 'live']);
-const loginAttempts = new Map();
-const loginWindowMs = 15 * 60 * 1000;
-const maxLoginFailures = 10;
+const DATA_FILE = path.join(__dirname, "database.json");
+const DATA_BACKUP = path.join(__dirname, "database.json.bak");
+const DATA_TEMP = path.join(__dirname, "database.json.tmp");
+const UPLOAD_DIR = path.join(__dirname, "uploads");
+const PHYSICAL_MOVIES_DIR = path.join(__dirname, "movies data");
+const VIDEO_EXTENSIONS = new Set([".mp4", ".webm", ".m4v", ".mov"]);
+const POSTER_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+const PHYSICAL_TITLE_OVERRIDES = [
+  { match: "", title: "", poster: "" },
+];
 
-app.disable('x-powered-by');
-app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
-
-app.use((req, res, next) => {
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-  if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  next();
-});
-
-app.use(express.json({ limit: '64kb', strict: true }));
-app.use(express.static(publicDir, { dotfiles: 'deny', index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
-
-function parseCookies(header) {
-  const result = {};
-  for (const item of String(header || '').split(';')) {
-    const separator = item.indexOf('=');
-    if (separator < 0) continue;
-    const key = item.slice(0, separator).trim();
-    const value = item.slice(separator + 1).trim();
-    if (key) result[key] = value;
-  }
-  return result;
+function getPhysicalOverride(video) {
+  const normalized = video.toLowerCase();
+  return PHYSICAL_TITLE_OVERRIDES.find(item => normalized.includes(item.match.toLowerCase()));
 }
 
-function hashToken(token) {
-  return createHash('sha256').update(token).digest('hex');
+
+function toWebPath(filePath) {
+  return path.relative(__dirname, filePath).split(path.sep).join("/");
 }
 
-function sessionCookie(token, expiresAt) {
-  const parts = [
-    'indflixs_session=' + token,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Lax',
-    'Expires=' + expiresAt.toUTCString(),
-    'Max-Age=' + Math.floor((expiresAt.getTime() - Date.now()) / 1000)
-  ];
-  if (process.env.NODE_ENV === 'production') parts.push('Secure');
-  return parts.join('; ');
+function cleanPhysicalTitle(fileName) {
+  let name = path.basename(fileName);
+  while (path.extname(name)) name = path.basename(name, path.extname(name));
+
+  const cleaned = name
+    .replace(/^YTDown_YouTube_/i, "")
+    .replace(/_Media_[a-z0-9-]+/ig, "")
+    .replace(/\bMedia\b/ig, "")
+    .replace(/\bMV5[A-Z0-9@._-]+\b/ig, "")
+    .replace(/\bV1\b|\bFMjpg\b|\bUX\d+\b/ig, "")
+    .replace(/\b\d{3,4}p\b/ig, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/[^a-z0-9, ]+/ig, " ")
+    .replace(/\b(full|length|movie|official|video|hd|superhit|youtube|poster|cards?|new|film|2026)\b/ig, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return cleaned.replace(/\b\w/g, letter => letter.toUpperCase()) || "INDFLIXS Movie";
 }
 
-function clearSessionCookie() {
-  const parts = ['indflixs_session=', 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Expires=Thu, 01 Jan 1970 00:00:00 GMT', 'Max-Age=0'];
-  if (process.env.NODE_ENV === 'production') parts.push('Secure');
-  return parts.join('; ');
+function titleTokens(title) {
+  return cleanPhysicalTitle(title).toLowerCase().split(/\s+/).filter(token => token.length > 3);
 }
 
-function utcSqlDate(date) {
-  return date.toISOString().slice(0, 19).replace('T', ' ');
+function scorePosterForVideo(video, poster) {
+  const videoTokens = titleTokens(video);
+  const posterTokens = titleTokens(poster);
+  return posterTokens.reduce((score, token) => score + (videoTokens.some(videoToken => videoToken.includes(token) || token.includes(videoToken)) ? 1 : 0), 0);
 }
 
-async function createSession(userId, res) {
-  const token = randomBytes(32).toString('base64url');
-  const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000);
-  await pool.execute('INSERT INTO sessions (user_id, token_hash, expires_at) VALUES (?, ?, ?)', [userId, hashToken(token), utcSqlDate(expiresAt)]);
-  res.setHeader('Set-Cookie', sessionCookie(token, expiresAt));
-}
-
-async function currentUser(req) {
-  const token = parseCookies(req.headers.cookie).indflixs_session;
-  if (!token || !/^[A-Za-z0-9_-]{40,60}$/.test(token)) return null;
-  const [rows] = await pool.execute(
-    'SELECT u.id, u.full_name, u.email, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP() LIMIT 1',
-    [hashToken(token)]
-  );
-  return rows[0] || null;
-}
-
-async function optionalUser(req, res, next) {
-  try {
-    req.user = await currentUser(req);
-    next();
-  } catch (error) {
-    next(error);
-  }
-}
-
-async function requireUser(req, res, next) {
-  try {
-    req.user = await currentUser(req);
-    if (!req.user) return res.status(401).json({ error: 'Please sign in to continue.' });
-    next();
-  } catch (error) {
-    next(error);
-  }
-}
-
-function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') return res.status(403).json({ error: 'Administrator access is required.' });
-  next();
-}
-
-function sameOrigin(req, res, next) {
-  const fetchSite = req.get('sec-fetch-site');
-  const origin = req.get('origin');
-  if (fetchSite === 'cross-site') return res.status(403).json({ error: 'Cross-site requests are not accepted.' });
-  if (origin) {
-    try {
-      if (new URL(origin).host !== req.get('host')) return res.status(403).json({ error: 'Request origin could not be verified.' });
-    } catch {
-      return res.status(403).json({ error: 'Request origin could not be verified.' });
+function findBestPoster(video, posters, usedPosters, fallbackIndex) {
+  let best = null;
+  let bestScore = 0;
+  posters.forEach(poster => {
+    if (usedPosters.has(poster)) return;
+    const score = scorePosterForVideo(video, poster);
+    if (score > bestScore) {
+      best = poster;
+      bestScore = score;
     }
-  }
-  next();
+  });
+
+  const selected = best || posters.find(poster => !usedPosters.has(poster)) || posters[fallbackIndex] || posters[0];
+  if (selected) usedPosters.add(selected);
+  return selected;
 }
 
-function loginThrottle(req, res, next) {
-  const key = req.ip || req.socket.remoteAddress || 'unknown';
-  const now = Date.now();
-  let state = loginAttempts.get(key);
-  if (!state || now - state.firstFailure > loginWindowMs) {
-    state = { failures: 0, firstFailure: now };
-    loginAttempts.set(key, state);
-  }
-  if (state.failures >= maxLoginFailures) return res.status(429).json({ error: 'Too many sign-in attempts. Please wait a little and try again.' });
-  req.recordLoginFailure = () => {
-    state.failures += 1;
-    if (loginAttempts.size > 5000) {
-      for (const [attemptKey, attempt] of loginAttempts) if (now - attempt.firstFailure > loginWindowMs) loginAttempts.delete(attemptKey);
-    }
-  };
-  req.clearLoginFailures = () => loginAttempts.delete(key);
-  next();
+function normalizeIndflixsTitle(value) {
+  return String(value || "").replace(/\bV?\s*GLOPIXS\b/gi, "INDFLIXS");
 }
 
-function mapTitle(row) {
-  return catalogueData.normaliseTitle({
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    kind: row.kind,
-    category: row.category,
-    description: row.description,
-    year: Number(row.release_year),
-    rating: row.age_rating,
-    runtime: Number(row.runtime_minutes),
-    theme: themes.has(row.poster_theme) ? row.poster_theme : 'amber',
-    badge: row.badge,
-    tags: String(row.tags || '').split(',').map((tag) => tag.trim()).filter(Boolean),
-    playbackUrl: row.playback_url || null,
-    published: Boolean(row.is_published)
+function isUsefulPhysicalTitle(title) {
+  return title && title !== "INDFLIXS Movie" && !/^Media\b/i.test(title) && !/^[a-z0-9]{7,}$/i.test(title.replace(/\s+/g, ""));
+}
+
+function listFilesDeep(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const fullPath = path.join(dir, entry.name);
+    return entry.isDirectory() ? listFilesDeep(fullPath) : [fullPath];
   });
 }
 
-function slugify(text) {
-  return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 170);
+function getPhysicalTitles() {
+  return [];
 }
 
-function boundedText(value, maxLength) {
-  return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
-}
+if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-function validateTitle(body) {
-  const title = boundedText(body.title, 180);
-  const description = boundedText(body.description, 4000);
-  const kind = boundedText(body.kind, 20);
-  const category = boundedText(body.category || 'Featured', 60);
-  const year = Number(body.year);
-  const runtime = Number(body.runtime || 0);
-  const rating = boundedText(body.rating || 'U/A 13+', 24);
-  const theme = boundedText(body.theme || 'amber', 24);
-  const badge = body.releaseStatus === 'upcoming' ? 'COMING SOON' : (boundedText(body.badge || '', 40) || null);
-  const audioLanguages = Array.isArray(body.languages) ? body.languages : [];
-  if (audioLanguages.some((language) => !catalogueData.languageIds.includes(language))) return { error: 'Choose one of the supported content languages.' };
-  const tagValues = (Array.isArray(body.tags) ? body.tags : String(body.tags || '').split(',')).map((tag) => boundedText(tag, 32)).filter(Boolean);
-  const tags = Array.from(new Set([...tagValues, ...audioLanguages])).join(', ');
-  if (tags.length > 255) return { error: 'Please shorten the genre tags.' };
-  const playbackUrl = boundedText(body.playbackUrl || '', 2048) || null;
-  if (title.length < 2 || description.length < 12) return { error: 'Add a title and a short description.' };
-  if (!kinds.has(kind)) return { error: 'Choose Movie, Web Series, or Live Show.' };
-  if (!Number.isInteger(year) || year < 1888 || year > 2100) return { error: 'Enter a valid release year.' };
-  if (!Number.isInteger(runtime) || runtime < 0 || runtime > 600) return { error: 'Runtime must be between 0 and 600 minutes.' };
-  if (!themes.has(theme)) return { error: 'Choose a valid poster theme.' };
-  if (playbackUrl) {
-    try {
-      if (new URL(playbackUrl).protocol !== 'https:') return { error: 'Playback URLs must use HTTPS.' };
-    } catch {
-      return { error: 'Enter a valid HTTPS playback URL.' };
-    }
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
+  filename: (req, file, cb) => {
+    const safeName = file.originalname.replace(/[^a-z0-9.\-_]/gi, "-").toLowerCase();
+    cb(null, `${Date.now()}-${safeName}`);
   }
-  return {
-    value: {
-      title,
-      slug: slugify(boundedText(body.slug, 180) || (title === 'INDFLIXS Upcoming' ? title + '-' + randomBytes(3).toString('hex') : title)) || 'untitled-' + Date.now(),
-      kind,
-      category: category || 'Featured',
-      description,
-      year,
-      rating: rating || 'U/A 13+',
-      runtime,
-      theme,
-      badge,
-      tags,
-      playbackUrl,
-      published: body.published !== false
+});
+
+const upload = multer({
+  storage,
+  limits: {
+    fileSize: 500 * 1024 * 1024
+  }
+});
+
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  next();
+});
+app.use(cors({ origin: true, credentials: false }));
+app.use(express.json({ limit: "1mb" }));
+app.use("/uploads", express.static(UPLOAD_DIR));
+app.use(express.static(__dirname));
+
+function rateLimit({ windowMs, max }) {
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = `${req.ip || req.socket.remoteAddress || "unknown"}:${req.path}`;
+    const current = requestBuckets.get(key);
+    const bucket = !current || current.resetAt <= now ? { count: 0, resetAt: now + windowMs } : current;
+    bucket.count += 1;
+    requestBuckets.set(key, bucket);
+    res.setHeader("RateLimit-Limit", String(max));
+    res.setHeader("RateLimit-Remaining", String(Math.max(0, max - bucket.count)));
+    if (bucket.count > max) {
+      res.setHeader("Retry-After", String(Math.ceil((bucket.resetAt - now) / 1000)));
+      return res.status(429).json({ error: "Too many attempts. Please try again later." });
     }
+    next();
   };
 }
 
-function safeError(error) {
-  if (error && ['ECONNREFUSED', 'ER_ACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR', 'ER_NO_SUCH_TABLE', 'ETIMEDOUT'].includes(error.code)) {
-    return { status: 503, message: 'MySQL is not ready. Configure the database and run database/schema.sql.' };
-  }
-  if (error && error.code === 'ER_DUP_ENTRY') return { status: 409, message: 'That email address or title slug is already in use.' };
-  return { status: 500, message: 'Something went wrong. Please try again.' };
+const loginRateLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 10 });
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
 }
 
-// Liveness must remain independent of an optional database connection.
-app.get('/api/status', (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: true, service: 'INDFLIXS', databaseConfigured: Boolean(process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) });
-});
+function validateAccountInput(req, res, next) {
+  const name = String(req.body?.name || "").trim();
+  const email = String(req.body?.email || "").trim();
+  if (!name || name.length > 80) return res.status(400).json({ error: "A valid name is required." });
+  if (!isValidEmail(email) || email.length > 160) return res.status(400).json({ error: "A valid email is required." });
+  next();
+}
 
-app.get('/api/health', async (req, res, next) => {
+function defaultDatabase() {
+  return {
+    users: [],
+    profiles: [
+      { id: "profile_guest", email: "guest@indflixs.local", name: "Guest", avatar: "Happy", isKids: false, createdAt: new Date().toISOString() },
+      { id: "profile_kids", email: "guest@indflixs.local", name: "Kids", avatar: "Star", isKids: true, createdAt: new Date().toISOString() }
+    ],
+    plans: [
+      { id: "plan_1_month", name: "1 Month", price: 79, durationDays: 30, devices: 1 },
+      { id: "plan_3_months", name: "3 Months", price: 249, durationDays: 90, devices: 2 },
+      { id: "plan_1_year", name: "1 Year", price: 799, durationDays: 365, devices: 4 }
+    ],
+    titles: [],
+    subscriptions: [],
+    watchlist: [],
+        continueWatching: [],
+    watchedVideos: [],
+    likes: [],
+settings: {
+      compactMode: false,
+      parentalLock: false,
+      language: "English",
+      helpCenterEnabled: true
+    },
+    devices: [
+      { id: "device_current", name: "Chrome Browser on Windows", type: "browser", lastUsed: "Today", current: true },
+      { id: "device_mobile", name: "Mobile Phone", type: "mobile", lastUsed: "11 Days Ago", current: false },
+      { id: "device_web", name: "Web Browser", type: "browser", lastUsed: "Today", current: false }
+    ]
+  };
+}
+
+function normalizeDatabase(db) {
+  const def = defaultDatabase();
+  if (!db || typeof db !== "object") return def;
+
+  const out = { ...def, ...db };
+  out.users = Array.isArray(db.users) ? db.users : def.users;
+  out.profiles = Array.isArray(db.profiles) ? db.profiles : def.profiles;
+  out.plans = Array.isArray(db.plans) && db.plans.length ? db.plans : def.plans;
+  out.titles = Array.isArray(db.titles) ? db.titles : def.titles;
+  out.subscriptions = Array.isArray(db.subscriptions) ? db.subscriptions : def.subscriptions;
+  out.watchlist = Array.isArray(db.watchlist) ? db.watchlist : def.watchlist;
+    out.continueWatching = Array.isArray(db.continueWatching) ? db.continueWatching : def.continueWatching;
+  out.watchedVideos = Array.isArray(db.watchedVideos) ? db.watchedVideos : def.watchedVideos;
+  out.likes = Array.isArray(db.likes) ? db.likes : def.likes;
+out.devices = Array.isArray(db.devices) ? db.devices : def.devices;
+  out.thankYouEmails = Array.isArray(db.thankYouEmails) ? db.thankYouEmails : [];
+  out.settings = { ...def.settings, ...(typeof db.settings === "object" && db.settings ? db.settings : {}) };
+  return out;
+}
+
+function cleanText(value, fallback = "") {
+  const text = value == null ? "" : String(value);
+  const trimmed = text.trim();
+  return trimmed || fallback;
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isMongoEnabled() {
+  return Boolean(MONGODB_URI && MongoClient);
+}
+
+async function getMongoDb() {
+  if (!isMongoEnabled()) return null;
+  if (!mongoClientPromise) {
+    mongoClientPromise = new MongoClient(MONGODB_URI).connect();
+  }
+  const client = await mongoClientPromise;
+  return client.db(MONGODB_DB);
+}
+
+function toMongoId(record) {
+  if (!record || typeof record !== "object") return record;
+  const out = { ...record };
+  if (out.id) out._id = out.id;
+  return out;
+}
+
+function fromMongoId(record) {
+  if (!record || typeof record !== "object") return record;
+  const { _id, ...out } = record;
+  if (!out.id && _id) out.id = String(_id);
+  return out;
+}
+
+async function seedMongoDb(db) {
+  const seed = defaultDatabase();
+  await Promise.all(MONGO_COLLECTIONS.map(async collectionName => {
+    const collection = db.collection(collectionName);
+    const hasData = await collection.findOne();
+    if (hasData) return;
+    const records = seed[collectionName] || [];
+    if (records.length) await collection.insertMany(records.map(toMongoId), { ordered: false });
+  }));
+
+  const settings = db.collection("settings");
+  const hasSettings = await settings.findOne({ _id: "settings" });
+  if (!hasSettings) await settings.insertOne({ _id: "settings", ...seed.settings });
+}
+
+async function readDbAsync() {
+  const mongoDb = await getMongoDb();
+  if (!mongoDb) return readDb();
+
+  if (!mongoSeedPromise) mongoSeedPromise = seedMongoDb(mongoDb);
+  await mongoSeedPromise;
+
+  const database = {};
+  await Promise.all(MONGO_COLLECTIONS.map(async collectionName => {
+    database[collectionName] = (await mongoDb.collection(collectionName).find({}).toArray()).map(fromMongoId);
+  }));
+  const settings = await mongoDb.collection("settings").findOne({ _id: "settings" });
+  database.settings = settings ? fromMongoId(settings) : {};
+  delete database.settings.id;
+
+  return normalizeDatabase(database);
+}
+
+async function writeDbAsync(database) {
+  const normalized = normalizeDatabase(database);
+  const mongoDb = await getMongoDb();
+  if (!mongoDb) {
+    writeDb(normalized);
+    return;
+  }
+
+  await Promise.all(MONGO_COLLECTIONS.map(async collectionName => {
+    const collection = mongoDb.collection(collectionName);
+    await collection.deleteMany({});
+    const records = normalized[collectionName] || [];
+    if (records.length) await collection.insertMany(records.map(toMongoId), { ordered: false });
+  }));
+  await mongoDb.collection("settings").replaceOne(
+    { _id: "settings" },
+    { _id: "settings", ...normalized.settings },
+    { upsert: true }
+  );
+}
+
+function parseDbJson(raw, label) {
+  if (raw == null || raw === "") return null;
   try {
-    await pool.query('SELECT 1');
-    res.json({ ok: true, database: 'connected' });
+    return JSON.parse(raw);
   } catch (error) {
-    next(error);
+    console.error(`INDFLIXS: Invalid JSON in ${label}:`, error.message);
+    return null;
   }
-});
-
-app.get('/api/languages', (req, res) => {
-  res.json({ items: catalogueData.languages });
-});
-
-app.get('/api/catalog', async (req, res, next) => {
-  try {
-    const language = boundedText(req.query.language, 32);
-    if (language && language !== 'all' && !catalogueData.languageIds.includes(language)) return res.status(400).json({ error: 'Choose a supported content language.' });
-    const where = ['is_published = TRUE'];
-    const values = [];
-    const kind = boundedText(req.query.kind, 20);
-    const search = boundedText(req.query.q, 120);
-    if (kinds.has(kind)) { where.push('kind = ?'); values.push(kind); }
-    if (search) {
-      where.push('(title LIKE ? OR description LIKE ? OR tags LIKE ?)');
-      const needle = '%' + search + '%';
-      values.push(needle, needle, needle);
-    }
-    const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 60));
-    const [rows] = await pool.execute('SELECT * FROM titles WHERE ' + where.join(' AND ') + ' ORDER BY created_at DESC, id DESC LIMIT ?', [...values, limit]);
-    const items = rows.map(mapTitle);
-    res.json({ items: language && language !== 'all' ? items.filter((item) => item.languages.includes(language)) : items });
-  } catch (error) { next(error); }
-});
-
-app.get('/api/catalog/:id', async (req, res, next) => {
-  try {
-    const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : null;
-    const [rows] = await pool.execute('SELECT * FROM titles WHERE is_published = TRUE AND ((? IS NOT NULL AND id = ?) OR slug = ?) LIMIT 1', [id, id, req.params.id]);
-    if (!rows[0]) return res.status(404).json({ error: 'Title not found.' });
-    res.json({ item: mapTitle(rows[0]) });
-  } catch (error) { next(error); }
-});
-
-app.get('/api/plans', async (req, res, next) => {
-  try {
-    const [rows] = await pool.execute('SELECT id, name, price_inr, billing_period, description, features FROM plans WHERE is_active = TRUE ORDER BY sort_order');
-    res.json({ items: rows.map((plan) => ({ id: plan.id, name: plan.name, price: Number(plan.price_inr), period: plan.billing_period, description: plan.description, features: String(plan.features).split('|') })) });
-  } catch (error) { next(error); }
-});
-
-app.post('/api/auth/register', sameOrigin, async (req, res, next) => {
-  try {
-    const name = boundedText(req.body.name, 100);
-    const email = boundedText(req.body.email, 254).toLowerCase();
-    const password = typeof req.body.password === 'string' ? req.body.password : '';
-    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 128) {
-      return res.status(400).json({ error: 'Enter your name, a valid email, and a password with at least 12 characters.' });
-    }
-    const passwordHash = await bcrypt.hash(password, 12);
-    const connection = await pool.getConnection();
-    let userId;
-    try {
-      await connection.beginTransaction();
-      const [result] = await connection.execute('INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)', [name, email, passwordHash]);
-      userId = result.insertId;
-      await connection.execute('INSERT INTO profiles (user_id, name, avatar_theme, is_kids) VALUES (?, ?, ?, FALSE)', [userId, name.split(/\s+/)[0], 'gold']);
-      await connection.commit();
-    } catch (error) {
-      await connection.rollback();
-      throw error;
-    } finally {
-      connection.release();
-    }
-    await createSession(userId, res);
-    res.status(201).json({ user: { id: userId, name, email, role: 'member' } });
-  } catch (error) { next(error); }
-});
-
-app.post('/api/auth/login', sameOrigin, loginThrottle, async (req, res, next) => {
-  try {
-    const email = boundedText(req.body.email, 254).toLowerCase();
-    const password = typeof req.body.password === 'string' ? req.body.password : '';
-    const [rows] = await pool.execute('SELECT id, full_name, email, password_hash, role FROM users WHERE email = ? LIMIT 1', [email]);
-    const user = rows[0];
-    const candidateHash = user ? user.password_hash : await bcrypt.hash(randomBytes(24).toString('hex'), 12);
-    const passwordMatches = await bcrypt.compare(password, candidateHash);
-    if (!user || !passwordMatches) {
-      req.recordLoginFailure();
-      return res.status(401).json({ error: 'That email and password combination was not recognized.' });
-    }
-    req.clearLoginFailures();
-    await createSession(user.id, res);
-    res.json({ user: { id: user.id, name: user.full_name, email: user.email, role: user.role } });
-  } catch (error) { next(error); }
-});
-
-app.post('/api/auth/logout', sameOrigin, optionalUser, async (req, res, next) => {
-  try {
-    const token = parseCookies(req.headers.cookie).indflixs_session;
-    if (token && /^[A-Za-z0-9_-]{40,60}$/.test(token)) await pool.execute('DELETE FROM sessions WHERE token_hash = ?', [hashToken(token)]);
-    res.setHeader('Set-Cookie', clearSessionCookie());
-    res.json({ ok: true });
-  } catch (error) { next(error); }
-});
-
-app.get('/api/auth/me', optionalUser, (req, res) => {
-  res.json({ user: req.user ? { id: req.user.id, name: req.user.full_name, email: req.user.email, role: req.user.role } : null });
-});
-
-app.get('/api/profiles', requireUser, async (req, res, next) => {
-  try {
-    const [rows] = await pool.execute('SELECT id, name, avatar_theme AS theme, is_kids AS isKids FROM profiles WHERE user_id = ? ORDER BY id', [req.user.id]);
-    res.json({ items: rows });
-  } catch (error) { next(error); }
-});
-
-app.post('/api/profiles', sameOrigin, requireUser, async (req, res, next) => {
-  try {
-    const name = boundedText(req.body.name, 40);
-    if (name.length < 1) return res.status(400).json({ error: 'Enter a profile name.' });
-    const [countRows] = await pool.execute('SELECT COUNT(*) AS total FROM profiles WHERE user_id = ?', [req.user.id]);
-    if (Number(countRows[0].total) >= 5) return res.status(400).json({ error: 'Each account can have up to five profiles.' });
-    const theme = themes.has(req.body.theme) ? req.body.theme : 'gold';
-    const isKids = Boolean(req.body.isKids);
-    const [result] = await pool.execute('INSERT INTO profiles (user_id, name, avatar_theme, is_kids) VALUES (?, ?, ?, ?)', [req.user.id, name, theme, isKids]);
-    res.status(201).json({ item: { id: result.insertId, name, theme, isKids } });
-  } catch (error) { next(error); }
-});
-
-async function ownsProfile(userId, profileId) {
-  const [rows] = await pool.execute('SELECT id FROM profiles WHERE id = ? AND user_id = ? LIMIT 1', [profileId, userId]);
-  return Boolean(rows[0]);
 }
 
-app.get('/api/watchlist', requireUser, async (req, res, next) => {
+function readDb() {
+  if (!fs.existsSync(DATA_FILE)) {
+    const seed = defaultDatabase();
+    writeDb(seed);
+    return seed;
+  }
+
+  const raw = fs.readFileSync(DATA_FILE, "utf8");
+  let db = parseDbJson(raw, "database.json");
+
+  if (!db && fs.existsSync(DATA_BACKUP)) {
+    const bakRaw = fs.readFileSync(DATA_BACKUP, "utf8");
+    db = parseDbJson(bakRaw, "database.json.bak");
+    if (db) {
+      console.warn("INDFLIXS: Restored database from database.json.bak");
+      writeDb(normalizeDatabase(db));
+      return normalizeDatabase(db);
+    }
+  }
+
+  if (!db) {
+    const brokenName = path.join(__dirname, `database.broken-${Date.now()}.json`);
+    try {
+      fs.renameSync(DATA_FILE, brokenName);
+      console.error(`INDFLIXS: Unreadable database.json moved to ${path.basename(brokenName)} â€” open it in an editor to recover data if needed.`);
+    } catch (error) {
+      console.error("INDFLIXS: Could not quarantine broken database.json:", error.message);
+    }
+    const seed = defaultDatabase();
+    writeDb(seed);
+    return seed;
+  }
+
+  return normalizeDatabase(db);
+}
+
+function writeDb(database) {
+  const payload = JSON.stringify(database, null, 2);
+  if (fs.existsSync(DATA_FILE)) {
+    try {
+      const raw = fs.readFileSync(DATA_FILE, "utf8");
+      if (parseDbJson(raw, "database.json (pre-write backup)")) {
+        fs.copyFileSync(DATA_FILE, DATA_BACKUP);
+      }
+    } catch (error) {
+      console.warn("INDFLIXS: Pre-write backup skipped:", error.message);
+    }
+  }
+  fs.writeFileSync(DATA_TEMP, payload, "utf8");
   try {
-    const profileId = Number(req.query.profileId);
-    if (!Number.isSafeInteger(profileId) || !(await ownsProfile(req.user.id, profileId))) return res.status(404).json({ error: 'Profile not found.' });
-    const [rows] = await pool.execute('SELECT t.* FROM watchlist w JOIN titles t ON t.id = w.title_id WHERE w.profile_id = ? AND t.is_published = TRUE ORDER BY w.added_at DESC', [profileId]);
-    res.json({ items: rows.map(mapTitle) });
-  } catch (error) { next(error); }
-});
+    fs.renameSync(DATA_TEMP, DATA_FILE);
+  } catch (error) {
+    if (error.code === "EPERM" || error.code === "EEXIST") {
+      fs.copyFileSync(DATA_TEMP, DATA_FILE);
+      try {
+        fs.unlinkSync(DATA_TEMP);
+      } catch (_) {
+        /* ignore */
+      }
+    } else {
+      throw error;
+    }
+  }
+}
 
-app.post('/api/watchlist', sameOrigin, requireUser, async (req, res, next) => {
+function buildLoginMail(user) {
+  const name = cleanText(user.name, "User");
+  const safeName = escapeHtml(name);
+  const subject = "Congratulations from INDFLIXS";
+  const message = `Congratulations ${name}! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.`;
+  const html = `
+    <div style="font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px">
+      <div style="max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f">
+        <h1 style="color:#f5d565;margin:0 0 12px">Congratulations, ${safeName}!</h1>
+        <p style="font-size:16px;line-height:1.6;margin:0 0 12px">You have successfully logged in to <strong>INDFLIXS</strong>.</p>
+        <p style="font-size:15px;line-height:1.6;margin:0">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>
+      </div>
+    </div>
+  `;
+
+  return { subject, message, html };
+}
+
+async function deliverLoginMail(record) {
+  const host = process.env.SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure = String(process.env.SMTP_SECURE || "").toLowerCase() === "true" || port === 465;
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  const fromConfig = process.env.SMTP_FROM || user;
+  const fromAddress = fromConfig
+    ? (String(fromConfig).match(/<([^<>]+)>/)?.[1] || String(fromConfig)).trim()
+    : "";
+  const from = fromAddress ? "INDFLIXS <" + fromAddress + ">" : "";
+
+  if (!nodemailer) {
+    return { status: "queued-nodemailer-missing", detail: "Install nodemailer to send real email." };
+  }
+
+  if (!host || !from) {
+    return { status: "queued-smtp-config-needed", detail: "Set SMTP_HOST and SMTP_FROM or SMTP_USER." };
+  }
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: user && pass ? { user, pass } : undefined
+  });
+
+  const info = await transporter.sendMail({
+    from,
+    to: record.email,
+    subject: record.subject,
+    text: record.message,
+    html: record.html
+  });
+
+  return { status: "sent", providerMessageId: info.messageId };
+}
+
+async function saveLoginUser(database, body) {
+  const email = cleanText(body.email);
+  const now = new Date().toISOString();
+  const existing = database.users.find(user => user.email === email);
+
+  if (existing) {
+    existing.name = cleanText(body.name, existing.name || "User");
+    existing.phone = cleanText(body.phone, existing.phone || "");
+    existing.lastLoginAt = now;
+    return existing;
+  }
+
+  const user = {
+    id: `user_${Date.now()}`,
+    name: cleanText(body.name, "User"),
+    email,
+    phone: cleanText(body.phone),
+    lastLoginAt: now,
+    createdAt: now
+  };
+  database.users.push(user);
+  return user;
+}
+
+async function createLoginMailRecord(body) {
+  const mailCopy = buildLoginMail(body);
+  const record = {
+    id: `mail_${Date.now()}`,
+    name: cleanText(body.name, "User"),
+    email: cleanText(body.email),
+    phone: cleanText(body.phone),
+    subject: mailCopy.subject,
+    message: mailCopy.message,
+    html: mailCopy.html,
+    status: "queued",
+    createdAt: new Date().toISOString()
+  };
+
   try {
-    const profileId = Number(req.body.profileId);
-    const titleId = Number(req.body.titleId);
-    if (!Number.isSafeInteger(profileId) || !Number.isSafeInteger(titleId) || !(await ownsProfile(req.user.id, profileId))) return res.status(400).json({ error: 'Choose a valid profile and title.' });
-    await pool.execute('INSERT IGNORE INTO watchlist (profile_id, title_id) SELECT ?, id FROM titles WHERE id = ? AND is_published = TRUE', [profileId, titleId]);
-    res.status(204).end();
-  } catch (error) { next(error); }
+    const delivery = await deliverLoginMail(record);
+    record.status = delivery.status;
+    record.providerMessageId = delivery.providerMessageId || "";
+    record.deliveryNote = delivery.detail || "";
+  } catch (error) {
+    record.status = "queued-send-failed";
+    record.deliveryNote = error.message;
+  }
+
+  return record;
+}
+
+function asyncRoute(handler) {
+  return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+}
+
+app.get("/api/health", asyncRoute(async (req, res) => {
+  res.json({
+    ok: true,
+    app: "INDFLIXS",
+    database: isMongoEnabled() ? "mongodb" : "json-file",
+    mail: nodemailer ? "nodemailer-ready" : "nodemailer-missing",
+    time: new Date().toISOString()
+  });
+}));
+
+app.get("/api/physical-titles", (req, res) => {
+  res.json(getPhysicalTitles());
 });
 
-app.delete('/api/watchlist/:titleId', sameOrigin, requireUser, async (req, res, next) => {
-  try {
-    const profileId = Number(req.query.profileId);
-    const titleId = Number(req.params.titleId);
-    if (!Number.isSafeInteger(profileId) || !Number.isSafeInteger(titleId) || !(await ownsProfile(req.user.id, profileId))) return res.status(400).json({ error: 'Choose a valid profile and title.' });
-    await pool.execute('DELETE FROM watchlist WHERE profile_id = ? AND title_id = ?', [profileId, titleId]);
-    res.status(204).end();
-  } catch (error) { next(error); }
-});
+app.get("/api/titles", asyncRoute(async (req, res) => {
+  const database = await readDbAsync();
+  res.json(database.titles.map(title => ({
+    ...title,
+    title: normalizeIndflixsTitle(title.title),
+    description: normalizeIndflixsTitle(title.description),
+    desc: normalizeIndflixsTitle(title.desc)
+  })));
+}));
 
-app.post('/api/subscriptions/checkout', sameOrigin, requireUser, (req, res) => {
-  res.status(501).json({ error: 'Checkout is not connected. No payment has been taken.', integrationRequired: ['payment provider', 'verified webhooks', 'subscription activation'] });
-});
+app.post("/api/titles", asyncRoute(async (req, res) => {
+  const database = await readDbAsync();
+  const title = {
+    id: `title_${Date.now()}`,
+    title: normalizeIndflixsTitle(req.body.title),
+    type: req.body.type || "movies",
+    category: req.body.category || req.body.type || "movies",
+    description: req.body.description || "",
+    posterUrl: req.body.posterUrl || "",
+    trailerUrl: req.body.trailerUrl || "",
+    videoUrl: req.body.videoUrl || "",
+    isPremium: Boolean(req.body.isPremium),
+    createdAt: new Date().toISOString()
+  };
+  database.titles.push(title);
+  await writeDbAsync(database);
+  res.status(201).json(title);
+}));
 
-app.get('/api/admin/titles', requireUser, requireAdmin, async (req, res, next) => {
-  try {
-    const [rows] = await pool.execute('SELECT * FROM titles ORDER BY updated_at DESC, id DESC LIMIT 200');
-    res.json({ items: rows.map(mapTitle) });
-  } catch (error) { next(error); }
-});
-
-app.post('/api/admin/titles', sameOrigin, requireUser, requireAdmin, async (req, res, next) => {
-  try {
-    const validation = validateTitle(req.body);
-    if (validation.error) return res.status(400).json({ error: validation.error });
-    const item = validation.value;
-    const [result] = await pool.execute(
-      'INSERT INTO titles (slug, title, kind, category, description, release_year, age_rating, runtime_minutes, poster_theme, badge, tags, playback_url, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [item.slug, item.title, item.kind, item.category, item.description, item.year, item.rating, item.runtime, item.theme, item.badge, item.tags, item.playbackUrl, item.published]
-    );
-    res.status(201).json({ id: result.insertId, message: 'Title created.' });
-  } catch (error) { next(error); }
-});
-
-app.put('/api/admin/titles/:id', sameOrigin, requireUser, requireAdmin, async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    const validation = validateTitle(req.body);
-    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid title ID.' });
-    if (validation.error) return res.status(400).json({ error: validation.error });
-    const item = validation.value;
-    const [result] = await pool.execute(
-      'UPDATE titles SET slug = ?, title = ?, kind = ?, category = ?, description = ?, release_year = ?, age_rating = ?, runtime_minutes = ?, poster_theme = ?, badge = ?, tags = ?, playback_url = ?, is_published = ? WHERE id = ?',
-      [item.slug, item.title, item.kind, item.category, item.description, item.year, item.rating, item.runtime, item.theme, item.badge, item.tags, item.playbackUrl, item.published, id]
-    );
-    if (!result.affectedRows) return res.status(404).json({ error: 'Title not found.' });
-    res.json({ message: 'Title updated.' });
-  } catch (error) { next(error); }
-});
-
-app.delete('/api/admin/titles/:id', sameOrigin, requireUser, requireAdmin, async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid title ID.' });
-    const [result] = await pool.execute('DELETE FROM titles WHERE id = ?', [id]);
-    if (!result.affectedRows) return res.status(404).json({ error: 'Title not found.' });
-    res.status(204).end();
-  } catch (error) { next(error); }
-});
-
-app.use((req, res) => {
-  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API route not found.' });
-  if (req.method === 'GET') return res.sendFile(path.join(publicDir, 'index.html'));
-  res.status(404).send('Not found');
+app.post("/api/upload", upload.fields([{ name: "poster", maxCount: 1 }, { name: "video", maxCount: 1 }]), (req, res) => {
+  const poster = req.files.poster?.[0];
+  const video = req.files.video?.[0];
+  res.status(201).json({
+    posterUrl: poster ? `/uploads/${poster.filename}` : "",
+    videoUrl: video ? `/uploads/${video.filename}` : ""
+  });
 });
 
 app.use((error, req, res, next) => {
-  if (res.headersSent) return next(error);
-  const safe = safeError(error);
-  console.error('Request failed:', req.method, req.path, error && error.code ? error.code : 'unexpected error');
-  res.status(safe.status).json({ error: safe.message });
+  if (error instanceof multer.MulterError) {
+    return res.status(400).json({
+      error: error.code === "LIMIT_FILE_SIZE"
+        ? "Upload is too large. Keep each file under 500 MB."
+        : error.message
+    });
+  }
+
+  next(error);
 });
 
-if (require.main === module && !process.env.VERCEL) {
-  const server = app.listen(port, '127.0.0.1', () => console.log('INDFLIXS is available at http://localhost:' + port));
-  const shutdown = () => server.close(async () => { await pool.end(); process.exit(0); });
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+app.get("/api/plans", asyncRoute(async (req, res) => {
+  res.json((await readDbAsync()).plans);
+}));
+
+app.get("/api/profiles", asyncRoute(async (req, res) => {
+  res.json((await readDbAsync()).profiles || []);
+}));
+
+app.post("/api/profiles", validateAccountInput, asyncRoute(async (req, res) => {
+  const database = await readDbAsync();
+  database.profiles = database.profiles || [];
+  const profile = {
+    id: req.body.id || `profile_${Date.now()}`,
+    email: req.body.email,
+    name: req.body.name || "User",
+    avatar: req.body.avatar || "Happy",
+    isKids: Boolean(req.body.isKids),
+    createdAt: new Date().toISOString()
+  };
+  database.profiles.push(profile);
+  await writeDbAsync(database);
+  res.status(201).json(profile);
+}));
+
+function stateEmail(value) {
+  return cleanText(value).toLowerCase();
+}
+
+function ownedByEmail(record, email) {
+  if (!email) return false;
+  return stateEmail(record?.userEmail || record?.email) === email || String(record?.id || "").startsWith(`${email}::`);
+}
+
+function ownedByMember(record, email, ownerKey) {
+  if (!ownedByEmail(record, email)) return false;
+  if (!ownerKey) return true;
+  const recordOwnerKey = stateEmail(record?.ownerKey);
+  return recordOwnerKey ? recordOwnerKey === ownerKey : false;
+}
+
+app.get("/api/member-state", asyncRoute(async (req, res) => {
+  const email = stateEmail(req.query.email);
+  const ownerKey = stateEmail(req.query.ownerKey);
+  if (!email) return res.status(400).json({ error: "Email is required." });
+  const database = await readDbAsync();
+  const owns = record => ownedByMember(record, email, ownerKey);
+  res.json({
+    watchlist: (database.watchlist || []).filter(owns),
+    continueWatching: (database.continueWatching || []).filter(owns),
+    watchedVideos: (database.watchedVideos || []).filter(owns),
+    likes: (database.likes || []).filter(record => typeof record === "string" ? false : owns(record))
+  });
+}));
+
+app.put("/api/member-state", asyncRoute(async (req, res) => {
+  const email = stateEmail(req.body.email || req.query.email);
+  const ownerKey = stateEmail(req.body.ownerKey || req.query.ownerKey);
+  if (!email) return res.status(400).json({ error: "Email is required." });
+  const database = await readDbAsync();
+  const markOwner = record => ({
+    ...(record || {}),
+    userEmail: email,
+    profileId: cleanText(record?.profileId || req.body.profileId),
+    profileName: cleanText(record?.profileName || req.body.profileName),
+    ownerKey: cleanText(record?.ownerKey || ownerKey)
+  });
+  const keepOtherOwner = record => !ownedByMember(record, email, ownerKey);
+
+  database.watchlist = [
+    ...(database.watchlist || []).filter(keepOtherOwner),
+    ...(Array.isArray(req.body.watchlist) ? req.body.watchlist.map(markOwner) : [])
+  ];
+  database.continueWatching = [
+    ...(database.continueWatching || []).filter(keepOtherOwner),
+    ...(Array.isArray(req.body.continueWatching) ? req.body.continueWatching.map(markOwner) : [])
+  ];
+  database.watchedVideos = [
+    ...(database.watchedVideos || []).filter(keepOtherOwner),
+    ...(Array.isArray(req.body.watchedVideos) ? req.body.watchedVideos.map(markOwner) : [])
+  ];
+  database.likes = [
+    ...(database.likes || []).filter(record => !(typeof record === "object" && ownedByEmail(record, email))),
+    ...(Array.isArray(req.body.likes) ? req.body.likes.map(value => typeof value === "string" ? { title: value, userEmail: email } : markOwner(value)) : [])
+  ];
+
+  await writeDbAsync(database);
+  res.json({ ok: true });
+}));
+app.get("/api/settings", asyncRoute(async (req, res) => {
+  res.json((await readDbAsync()).settings || {});
+}));
+
+app.get("/api/devices", asyncRoute(async (req, res) => {
+  res.json((await readDbAsync()).devices || []);
+}));
+
+app.post("/api/users", loginRateLimit, validateAccountInput, asyncRoute(async (req, res) => {
+  const database = await readDbAsync();
+  const user = await saveLoginUser(database, req.body);
+  await writeDbAsync(database);
+  res.status(201).json(user);
+}));
+
+app.post("/api/login", loginRateLimit, validateAccountInput, asyncRoute(async (req, res) => {
+  const database = await readDbAsync();
+  database.thankYouEmails = database.thankYouEmails || [];
+
+  const user = await saveLoginUser(database, req.body);
+  const mail = await createLoginMailRecord(user);
+  database.thankYouEmails.push(mail);
+
+  await writeDbAsync(database);
+  console.log(`Login saved for ${user.email}; mail ${mail.status}`);
+  res.status(mail.status === "sent" ? 200 : 202).json({ ok: true, user, mail });
+}));
+
+app.post("/api/thank-you-email", loginRateLimit, validateAccountInput, asyncRoute(async (req, res) => {
+  const database = await readDbAsync();
+  database.thankYouEmails = database.thankYouEmails || [];
+  const record = await createLoginMailRecord(req.body);
+
+  database.thankYouEmails.push(record);
+  await writeDbAsync(database);
+  console.log(`Login mail ${record.status} for ${record.email}`);
+  res.status(record.status === "sent" ? 200 : 202).json({ ok: true, mail: record });
+}));
+
+app.post("/api/subscriptions", asyncRoute(async (req, res) => {
+  const database = await readDbAsync();
+  const record = {
+    id: `sub_${Date.now()}`,
+    userEmail: req.body.userEmail,
+    planId: req.body.planId,
+    status: "active",
+    startedAt: new Date().toISOString()
+  };
+  database.subscriptions.push(record);
+  await writeDbAsync(database);
+  res.status(201).json(record);
+}));
+
+app.use((error, req, res, next) => {
+  console.error("INDFLIXS API error:", error.message);
+  res.status(500).json({ error: "Server error. Check backend logs." });
+});
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`INDFLIXS backend running at http://localhost:${PORT}`);
+  });
 }
 
 module.exports = app;
+
+
+
+
+

@@ -1,11 +1,19 @@
-node_modules/
+﻿node_modules/
 .env
 .env.*
 !.env.example
-npm-debug.log*
-.DS_Store
-coverage/
-.vercel/
 
-.vercel
-.env*
+python-tools/
+*.bak
+*.tmp
+*.log
+
+server.err.log
+server.out.log
+database.json.bak
+database.json.tmp
+db/.vs/
+.vercel/
+.DS_Store
+Thumbs.db
+

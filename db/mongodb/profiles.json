@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "profile_guest",
+    "id": "profile_guest",
+    "email": "guest@indflixs.local",
+    "name": "Guest",
+    "avatar": "Happy",
+    "isKids": false,
+    "createdAt": "2026-05-14T00:00:00.000Z"
+  },
+  {
+    "_id": "profile_kids",
+    "id": "profile_kids",
+    "email": "guest@indflixs.local",
+    "name": "Kids",
+    "avatar": "Star",
+    "isKids": true,
+    "createdAt": "2026-05-14T00:00:00.000Z"
+  }
+]
