@@ -1821,7 +1821,7 @@ function toggleMute() {
   showPlayerControls(true);
 }
 
-function setPlaybackSpeed(value) {
+function setPlaybackSpeed(value, { announce = true } = {}) {
   const videoFrame = document.getElementById("videoFrame");
   const rate = Number(value);
   if (!Number.isFinite(rate) || rate <= 0) return;
@@ -1843,7 +1843,7 @@ function setPlaybackSpeed(value) {
     speedSelect.dataset.tooltip = label;
   }
   storageSet("vglopixsPlaybackSpeed", String(rate));
-  updatePlaybackSetting("Speed", `${rate}x`);
+  if (announce) updatePlaybackSetting("Speed", `${rate}x`);
 }
 
 function setupGeneratedCaptions(item) {
@@ -2037,7 +2037,7 @@ function wirePlayerControls() {
   videoFrame.addEventListener("volumechange", updateMuteButton);
   videoFrame.addEventListener("ended", handleVideoEnded);
   const savedRate = Number(storageGet("vglopixsPlaybackSpeed", "1") || "1");
-  if (Number.isFinite(savedRate)) setPlaybackSpeed(savedRate);
+  if (Number.isFinite(savedRate)) setPlaybackSpeed(savedRate, { announce: false });
 }
 
 function rememberProfileStep(view) {
@@ -3743,7 +3743,7 @@ function hideLanguageMenu() {
 
 function toggleLanguageMenu() {
   const menu = document.getElementById("languageMenu");
-  if (menu?.classList.contains("is-open")) hideLanguageMenu();
+  if (menu?.classList.contains("is-open")) closeLanguageMenuNow();
   else showLanguageMenu();
 }
 
@@ -3792,16 +3792,19 @@ function wireLanguageDropdown() {
   if (!dropdown || dropdown.dataset.wired === "1") return;
   dropdown.dataset.wired = "1";
 
-  dropdown.addEventListener("mouseenter", showLanguageMenu);
-  dropdown.addEventListener("mouseleave", hideLanguageMenu);
-  dropdown.addEventListener("focusin", showLanguageMenu);
+  const touchMenu = window.matchMedia("(hover: none), (pointer: coarse)");
+  const showOnHover = () => { if (!touchMenu.matches) showLanguageMenu(); };
+  const hideOnHover = () => { if (!touchMenu.matches) hideLanguageMenu(); };
+  dropdown.addEventListener("mouseenter", showOnHover);
+  dropdown.addEventListener("mouseleave", hideOnHover);
+  dropdown.addEventListener("focusin", showOnHover);
   dropdown.addEventListener("focusout", event => {
-    if (!dropdown.contains(event.relatedTarget)) hideLanguageMenu();
+    if (!dropdown.contains(event.relatedTarget)) hideOnHover();
   });
 
   const trigger = document.getElementById("languageTrigger");
   trigger?.addEventListener("click", event => {
-    if (window.matchMedia("(hover: none)").matches) {
+    if (touchMenu.matches) {
       event.preventDefault();
       event.stopPropagation();
       toggleLanguageMenu();
@@ -3809,7 +3812,7 @@ function wireLanguageDropdown() {
   });
 
   document.addEventListener("click", event => {
-    if (window.matchMedia("(hover: none)").matches && !dropdown.contains(event.target)) {
+    if (touchMenu.matches && !dropdown.contains(event.target)) {
       closeLanguageMenuNow();
     }
   }, { passive: true });
