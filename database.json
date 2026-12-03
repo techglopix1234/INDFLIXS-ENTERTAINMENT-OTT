@@ -1,0 +1,446 @@
+{
+  "users": [
+    {
+      "id": "user_1781593002122",
+      "name": "aarti",
+      "email": "aarti@13gmail.com",
+      "phone": "1234567890",
+      "lastLoginAt": "2026-06-16T06:56:42.121Z",
+      "createdAt": "2026-06-16T06:56:42.121Z"
+    },
+    {
+      "id": "user_1781850114349",
+      "name": "Aarti Ramesh Jadhav",
+      "email": "aartijadhav8254@gmail.com",
+      "phone": "91805 53882",
+      "lastLoginAt": "2026-06-19T11:29:00.387Z",
+      "createdAt": "2026-06-19T06:21:54.349Z"
+    },
+    {
+      "id": "user_1781860860448",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "lastLoginAt": "2026-06-19T09:22:05.972Z",
+      "createdAt": "2026-06-19T09:21:00.444Z"
+    },
+    {
+      "id": "user_1781860970605",
+      "name": "a",
+      "email": "a@gmail.com",
+      "phone": "1234567890",
+      "lastLoginAt": "2026-06-19T09:22:50.605Z",
+      "createdAt": "2026-06-19T09:22:50.605Z"
+    },
+    {
+      "id": "user_1782384387028",
+      "name": "Aarti Flow",
+      "email": "aarti-flow@example.com",
+      "phone": "98765 43210",
+      "lastLoginAt": "2026-06-25T10:49:53.550Z",
+      "createdAt": "2026-06-25T10:46:27.028Z"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "profile_guest",
+      "email": "guest@indflixs.local",
+      "name": "Guest",
+      "avatar": "Happy",
+      "isKids": false,
+      "createdAt": "2026-05-14T00:00:00.000Z"
+    },
+    {
+      "id": "profile_kids",
+      "email": "guest@indflixs.local",
+      "name": "Kids",
+      "avatar": "Star",
+      "isKids": true,
+      "createdAt": "2026-05-14T00:00:00.000Z"
+    },
+    {
+      "id": "profile_guest_kids",
+      "email": "guest",
+      "name": "Kids",
+      "avatar": "Women Avatar 2",
+      "isKids": true,
+      "createdAt": "2026-05-26T00:00:00.000Z"
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan_1_month",
+      "name": "1 Month",
+      "price": 79,
+      "durationDays": 30,
+      "devices": 1
+    },
+    {
+      "id": "plan_3_months",
+      "name": "3 Months",
+      "price": 249,
+      "durationDays": 90,
+      "devices": 2
+    },
+    {
+      "id": "plan_1_year",
+      "name": "1 Year",
+      "price": 799,
+      "durationDays": 365,
+      "devices": 4
+    }
+  ],
+  "titles": [
+    {
+      "id": "title_spotlight",
+      "title": "INDFLIXS Spotlight",
+      "type": "movies",
+      "rail": "movies",
+      "category": "movies",
+      "description": "Featured OTT logo video slot",
+      "desc": "Featured OTT logo video slot",
+      "posterUrl": "indflixs-logo.png",
+      "trailerUrl": "",
+      "videoUrl": "",
+      "video": "",
+      "isPremium": false,
+      "premium": false,
+      "img": "indflixs-logo.png"
+    }
+  ],
+  "subscriptions": [],
+  "watchlist": [],
+  "continueWatching": [],
+  "watchedVideos": [],
+  "likes": [],
+  "settings": {
+    "compactMode": false,
+    "parentalLock": false,
+    "language": "English",
+    "helpCenterEnabled": true
+  },
+  "devices": [
+    {
+      "id": "device_current",
+      "name": "Chrome Browser on Windows",
+      "type": "browser",
+      "lastUsed": "Today",
+      "current": true
+    },
+    {
+      "id": "device_mobile",
+      "name": "Mobile Phone",
+      "type": "mobile",
+      "lastUsed": "11 Days Ago",
+      "current": false
+    },
+    {
+      "id": "device_web",
+      "name": "Web Browser",
+      "type": "browser",
+      "lastUsed": "Today",
+      "current": false
+    }
+  ],
+  "thankYouEmails": [
+    {
+      "id": "mail_1781593002123",
+      "name": "aarti",
+      "email": "aarti@13gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-16T06:56:42.123Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781850114350",
+      "name": "Aarti Ramesh Jadhav",
+      "email": "aartijadhav8254@gmail.com",
+      "phone": "91805 53882",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations Aarti Ramesh Jadhav! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, Aarti Ramesh Jadhav!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T06:21:54.350Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860860452",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:00.452Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860863945",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:03.945Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860870303",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:10.303Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860870571",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:10.571Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860886165",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:26.165Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860894424",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:34.424Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860894847",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:34.847Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860895617",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:35.617Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860895945",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:35.945Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860899751",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:39.751Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860900039",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:40.039Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860901745",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:41.745Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860902106",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:21:42.107Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860921759",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:22:01.759Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860922139",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:22:02.139Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860925640",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:22:05.640Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860925972",
+      "name": "aarti",
+      "email": "aarti@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations aarti! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, aarti!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:22:05.972Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781860970605",
+      "name": "a",
+      "email": "a@gmail.com",
+      "phone": "1234567890",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations a! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, a!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T09:22:50.605Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1781868540388",
+      "name": "Aarti Ramesh Jadhav",
+      "email": "aartijadhav8254@gmail.com",
+      "phone": "91805 53882",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations Aarti Ramesh Jadhav! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, Aarti Ramesh Jadhav!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-19T11:29:00.390Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1782384387029",
+      "name": "Aarti Flow",
+      "email": "aarti-flow@example.com",
+      "phone": "98765 43210",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations Aarti Flow! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, Aarti Flow!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-25T10:46:27.029Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    },
+    {
+      "id": "mail_1782384593550",
+      "name": "Aarti Flow",
+      "email": "aarti-flow@example.com",
+      "phone": "98765 43210",
+      "subject": "Congratulations from INDFLIXS",
+      "message": "Congratulations Aarti Flow! You have successfully logged in to INDFLIXS. Welcome to your premium OTT streaming space.",
+      "html": "\n    <div style=\"font-family:Arial,sans-serif;background:#05070d;color:#f8fafc;padding:24px\">\n      <div style=\"max-width:560px;margin:auto;border:1px solid #f5d565;border-radius:10px;padding:24px;background:#10131f\">\n        <h1 style=\"color:#f5d565;margin:0 0 12px\">Congratulations, Aarti Flow!</h1>\n        <p style=\"font-size:16px;line-height:1.6;margin:0 0 12px\">You have successfully logged in to <strong>INDFLIXS</strong>.</p>\n        <p style=\"font-size:15px;line-height:1.6;margin:0\">Enjoy movies, series, short zone, romance streams, kids shows, and upcoming premium content.</p>\n      </div>\n    </div>\n  ",
+      "status": "queued-smtp-config-needed",
+      "createdAt": "2026-06-25T10:49:53.550Z",
+      "providerMessageId": "",
+      "deliveryNote": "Set SMTP_HOST and SMTP_FROM or SMTP_USER."
+    }
+  ]
+}

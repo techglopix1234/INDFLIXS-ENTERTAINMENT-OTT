@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "plan_1_month",
+    "id": "plan_1_month",
+    "name": "1 Month",
+    "price": 79,
+    "durationDays": 30,
+    "devices": 1
+  },
+  {
+    "_id": "plan_3_months",
+    "id": "plan_3_months",
+    "name": "3 Months",
+    "price": 249,
+    "durationDays": 90,
+    "devices": 2
+  },
+  {
+    "_id": "plan_1_year",
+    "id": "plan_1_year",
+    "name": "1 Year",
+    "price": 799,
+    "durationDays": 365,
+    "devices": 4
+  }
+]

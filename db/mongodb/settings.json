@@ -1,0 +1,9 @@
+[
+  {
+    "_id": "settings",
+    "compactMode": false,
+    "parentalLock": false,
+    "language": "English",
+    "helpCenterEnabled": true
+  }
+]

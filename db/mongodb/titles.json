@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "title_spotlight",
+    "id": "title_spotlight",
+    "title": "INDFLIXS Spotlight",
+    "type": "movies",
+    "category": "blockbuster",
+    "description": "Featured OTT trailer slot",
+    "posterUrl": "indflixs-logo.png",
+    "trailerUrl": "",
+    "videoUrl": "",
+    "isPremium": false
+  }
+]

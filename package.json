@@ -1,0 +1,19 @@
+{
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js",
+    "media:scan": "python python-tools/ott_media_tools.py",
+    "media:sync": "python python-tools/ott_media_tools.py --sync-db"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.108.1",
+    "@vercel/functions": "^3.7.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongodb": "^7.3.0",
+    "multer": "^2.2.0",
+    "nodemailer": "^9.0.0",
+    "pg": "^8.21.0"
+  }
+}

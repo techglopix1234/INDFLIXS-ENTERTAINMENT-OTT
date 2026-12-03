@@ -1,0 +1,34 @@
+.env
+.env.bak-before-supabase-clean
+.env.txt
+.gitattributes
+.gitignore
+969fc13f3fe02703f09ff1ff282bc86a.mp4
+animate logo with without website
+animate logo with without website.mp4
+avtar
+ChatGPT Image May 12, 2026, 05_09_27 PM.png
+ChatGPT Image May 15, 2026, 04_17_17 PM.png
+company logo.png
+database.json
+database.sql
+db
+files.txt
+index.html
+logo video 1 10 sec (1).mp4
+mongobd.ts
+MONGODB_MAPPING.md
+node_modules
+package-lock.json
+package.json
+script.js
+server.err.log
+server.js
+server.js.bak-supabase-20260612120307
+server.out.log
+settings-icon.png
+style.css
+uploads
+v-logo-transparent.png
+vercel.json
+ês o melhor_.jpg
