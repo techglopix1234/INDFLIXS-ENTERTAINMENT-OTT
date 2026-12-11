@@ -5,6 +5,8 @@ const root = path.resolve(__dirname, "..");
 const output = path.join(root, "dist");
 const publicPaths = [
   "index.html",
+  "robots.txt",
+  "sitemap.xml",
   "script.js",
   "style.css",
   "indflixs-logo.png",
