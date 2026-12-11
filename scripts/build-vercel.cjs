@@ -7,6 +7,7 @@ const publicPaths = [
   "index.html",
   "robots.txt",
   "sitemap.xml",
+  "googlea0d496c898a1a9ad.html",
   "script.js",
   "style.css",
   "indflixs-logo.png",

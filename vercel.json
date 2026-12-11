@@ -2,7 +2,10 @@
   "framework": null,
   "buildCommand": "node scripts/build-vercel.cjs",
   "outputDirectory": "dist",
-  "cleanUrls": true,
+  "redirects": [
+    { "source": "/index", "destination": "/", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api" }
   ]
