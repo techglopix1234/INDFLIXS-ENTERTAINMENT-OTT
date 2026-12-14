@@ -15,11 +15,6 @@ let generatedOtp = "";
 let otpResendTimer = null;
 let otpResendRemaining = 0;
 const OTP_RESEND_SECONDS = 30;
-const HERO_SLIDE_INTERVAL = 7000;
-let heroSlideIndex = 0;
-
-let heroSlideTimer = null;
-let heroSlideChangeToken = 0;
 let selectedAvatar = "Default Glow Smile";
 let controlsTimer = null;
 let playerClickTimer = null;
@@ -75,78 +70,55 @@ function isPhoneViewport() {
   return width <= 760 || window.matchMedia?.("(hover: none), (pointer: coarse)")?.matches;
 }
 
-function hydrateHeroVideo() {
-  const heroVideo = document.querySelector(".hero-video");
-  const source = heroVideo?.querySelector("source[data-src]");
-  const connection = navigator.connection || navigator.webkitConnection || navigator.mozConnection;
-  if (!heroVideo || !source || connection?.saveData) return;
-  let scrollTimer = null;
-  let scrolling = false;
-  let scrollFrame = null;
-  let previewVideos = [];
+function initializeSiteBackground() {
+  const video = document.getElementById("siteBackgroundVideo");
+  const toggle = document.getElementById("backgroundVideoToggle");
+  if (!video || !toggle) return;
 
-  const cachePreviewVideos = () => {
-    previewVideos = Array.from(document.querySelectorAll(".card-preview-video"));
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const connection = navigator.connection;
+  let wantsPlayback = !motionPreference.matches && !connection?.saveData;
+
+  const updateToggle = () => {
+    const playing = !video.paused && !video.error;
+    const label = playing ? "Pause background video" : "Play background video";
+    toggle.dataset.playing = String(playing);
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
   };
 
-  const heroIsVisible = () => {
-    const rect = heroVideo.getBoundingClientRect();
-    return window.scrollY < 80 && rect.bottom > 0 && rect.top < window.innerHeight * 0.92;
-  };
-
-  const startVideo = () => {
-    if (isPhoneViewport() && (scrolling || !heroIsVisible())) return;
-    if (!source.src) {
-      source.src = source.dataset.src;
-      heroVideo.load();
+  const syncPlayback = () => {
+    if (!wantsPlayback || document.hidden) {
+      video.pause();
+      return;
     }
-    heroVideo.muted = true;
-    heroVideo.playsInline = true;
-    heroVideo.play().catch(() => {});
+
+    if (!video.hasAttribute("src")) video.src = video.dataset.src;
+    video.play().catch(updateToggle);
   };
 
-  if (isPhoneViewport()) {
-    cachePreviewVideos();
-    window.addEventListener("scroll", () => {
-      if (scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = null;
-        scrolling = true;
-        document.documentElement.classList.add("is-phone-scrolling");
-        heroVideo.pause();
-        previewVideos.forEach(video => {
-          video.pause();
-        });
-      });
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => {
-        scrolling = false;
-        document.documentElement.classList.remove("is-phone-scrolling");
-        if (window.scrollY < 80) startVideo();
-      }, 1800);
-    }, { passive: true });
-
-    window.addEventListener("touchstart", () => {
-      scrolling = true;
-      document.documentElement.classList.add("is-phone-scrolling");
-      heroVideo.pause();
-    }, { passive: true });
-
-    window.addEventListener("touchend", () => {
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => {
-        scrolling = false;
-        document.documentElement.classList.remove("is-phone-scrolling");
-        if (window.scrollY < 80) startVideo();
-      }, 1800);
-    }, { passive: true });
-  }
-
-  if ("requestIdleCallback" in window) {
-    requestIdleCallback(startVideo, { timeout: isPhoneViewport() ? 1400 : 1200 });
-  } else {
-    setTimeout(startVideo, isPhoneViewport() ? 1100 : 600);
-  }
+  toggle.addEventListener("click", () => {
+    wantsPlayback = video.paused;
+    syncPlayback();
+  });
+  video.addEventListener("play", updateToggle);
+  video.addEventListener("pause", updateToggle);
+  video.addEventListener("error", () => {
+    // The poster remains visible if the supplied video cannot be played.
+    video.removeAttribute("src");
+    video.load();
+    updateToggle();
+  });
+  document.addEventListener("visibilitychange", syncPlayback);
+  motionPreference.addEventListener("change", event => {
+    if (event.matches) {
+      wantsPlayback = false;
+      syncPlayback();
+    }
+  });
+  toggle.hidden = false;
+  updateToggle();
+  syncPlayback();
 }
 
 function markMobileRuntime() {
@@ -3442,97 +3414,6 @@ function finishLogin() {
   });
 }
 
-const placeholderHeroSlide = {
-  meta: "",
-  title: "",
-  summary: "A premium OTT streaming space for blockbuster movies, top series, now streaming short zone, romance streams, kids shows, trailers, and future movie uploads.",
-  image: "",
-  video: true
-};
-
-// Keep the OTT rotation ready without showing made-up content.
-// Replace these placeholders with real catalog data when content is available.
-const heroSlides = Array.from({ length: 4 }, () => ({ ...placeholderHeroSlide, image: "indflixs-logo.png", video: false }));
-
-function showHeroSlide(index, userInitiated = false) {
-  const hero = document.querySelector(".video-display-hero");
-  const image = document.getElementById("heroSlideImage");
-  const video = hero?.querySelector(".hero-video");
-  const meta = document.getElementById("heroMeta");
-  const title = document.getElementById("heroSlideTitle");
-  const summary = document.getElementById("heroSummary");
-  const logo = document.getElementById("heroLogoContainer");
-  const dots = document.getElementById("heroSlideDots");
-  if (!hero || !image || !meta || !title || !summary || !logo) return;
-
-  heroSlideIndex = (index + heroSlides.length) % heroSlides.length;
-  const slide = heroSlides[heroSlideIndex];
-  const token = ++heroSlideChangeToken;
-  hero.classList.add("hero-slide-changing");
-  image.classList.remove("is-visible");
-
-  setTimeout(() => {
-    if (token !== heroSlideChangeToken) return;
-    meta.textContent = slide.meta;
-    summary.textContent = slide.summary;
-    title.textContent = slide.title;
-    title.classList.toggle("hidden", !slide.title);
-    logo.classList.toggle("hidden", Boolean(slide.title));
-    hero.classList.toggle("has-image-slide", !slide.video);
-
-    if (slide.video) {
-      image.removeAttribute("src");
-      image.alt = "";
-      video?.play?.().catch(() => {});
-    } else {
-      video?.pause?.();
-      image.src = slide.image;
-      image.alt = slide.title;
-      requestAnimationFrame(() => image.classList.add("is-visible"));
-    }
-
-    dots?.querySelectorAll("button").forEach((dot, dotIndex) => {
-      const active = dotIndex === heroSlideIndex;
-      dot.classList.toggle("active", active);
-      dot.setAttribute("aria-current", active ? "true" : "false");
-    });
-    hero.classList.remove("hero-slide-changing");
-  }, 220);
-
-  if (userInitiated) restartHeroCarousel();
-}
-
-function shiftHeroSlide(direction) {
-  showHeroSlide(heroSlideIndex + direction, true);
-}
-
-function stopHeroCarousel() {
-  clearInterval(heroSlideTimer);
-  heroSlideTimer = null;
-}
-
-function restartHeroCarousel() {
-  stopHeroCarousel();
-  if (document.hidden) return;
-  heroSlideTimer = setInterval(() => showHeroSlide(heroSlideIndex + 1), HERO_SLIDE_INTERVAL);
-}
-
-function initializeHeroCarousel() {
-  const hero = document.querySelector(".video-display-hero");
-  const dots = document.getElementById("heroSlideDots");
-  if (!hero || !dots || hero.dataset.carouselReady === "yes") return;
-  hero.dataset.carouselReady = "yes";
-  dots.innerHTML = heroSlides.map((slide, index) => `
-    <button class="${index === 0 ? "active" : ""}" type="button" onclick="showHeroSlide(${index}, true)" aria-label="Show featured slide ${index + 1}" aria-current="${index === 0 ? "true" : "false"}"></button>
-  `).join("");
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopHeroCarousel();
-    else restartHeroCarousel();
-  });
-  showHeroSlide(0);
-  restartHeroCarousel();
-}
-
 function openProfile() {
   if (requireProfileSelection("Login first to open Dashboard.")) return;
 
@@ -3977,8 +3858,7 @@ function initializeApp() {
   updateLanguageButtonLabel();
   syncRailLabelsFromDatabase();
   renderRows();
-  hydrateHeroVideo();
-  initializeHeroCarousel();
+  initializeSiteBackground();
   window.addEventListener("resize", () => {
     markMobileRuntime();
     mountPosterRowArrows();

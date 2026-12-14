@@ -18,6 +18,7 @@ const publicPaths = [
   "flags",
   "avtar",
   "new logo",
+  "uploads/indflixs-entertainment-intro.mp4",
   "uploads/vglopixs-logo-optimized.mp4",
   "uploads/thumbnails/vglopixs-logo-optimized.jpg",
   "uploads/thumbnails/logo video 1 10 sec (1).jpg",

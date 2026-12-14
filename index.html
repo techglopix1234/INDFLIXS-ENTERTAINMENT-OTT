@@ -29,7 +29,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="has-site-background">
+  <div class="site-background" aria-hidden="true">
+    <video id="siteBackgroundVideo" class="site-background-video" muted loop playsinline preload="none"
+      poster="indflixs-logo.png" data-src="uploads/indflixs-entertainment-intro.mp4"></video>
+  </div>
   <aside class="side-nav" id="sideNav">
     <button class="brand-logo image-brand" type="button" onclick="scrollHome()" aria-label="INDFLIXS home">
       <img src="indflixs-logo.png" alt="INDFLIXS logo">
@@ -108,33 +112,15 @@
 
   <main id="home" class="app-shell">
     <header class="hero video-display-hero">
-      <div class="hero-media-shell" aria-hidden="true">
-        <img id="heroSlideImage" class="hero-slide-image" src="" alt="" decoding="async">
-        <div class="hero-media-scanline"></div>
-      </div>
-      <div class="teaser-ui" aria-hidden="true">
-        <span>Now Streaming</span>
-        <strong>Movies | Thriller | Romance | Children</strong>
-        <div class="teaser-bars">
-          <i>  </i>   <i>  </i>   <i>  </i>   <i>  </i>
-        </div>
-      </div>
-      <div class="hero-shade"></div>
+      <div class="hero-background-space" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p id="heroMeta" class="meta"></p>
-        <div id="heroLogoContainer" class="hero-logo-container">
-          <img src="indflixs-logo.png" alt="INDFLIXS Logo" class="hero-logo">
-        </div>
-        <h1 id="heroSlideTitle" class="hero-slide-title hidden"></h1>
         <p id="heroSummary" class="summary">A premium OTT streaming space for blockbuster movies, top series, now streaming short zone, romance streams, kids shows, trailers, and future movie uploads.</p>
         <div class="hero-actions">
           <button class="primary-btn" type="button" onclick="scrollToRail('movies')" title="Browse movies">Explore INDFLIXS</button>
           <button class="secondary-btn" type="button" onclick="openMyList()">My List</button>
+          <button id="backgroundVideoToggle" class="background-video-toggle" type="button" aria-label="Play background video" title="Play background video" hidden></button>
         </div>
       </div>
-      <button class="hero-slide-arrow hero-slide-arrow-left" type="button" onclick="shiftHeroSlide(-1)" aria-label="Previous featured slide" title="Previous slide">&#10094;</button>
-      <button class="hero-slide-arrow hero-slide-arrow-right" type="button" onclick="shiftHeroSlide(1)" aria-label="Next featured slide" title="Next slide">&#10095;</button>
-      <div id="heroSlideDots" class="hero-slide-dots" aria-label="Featured slides"></div>
       <div class="hero-search">
         <div class="search-box-shell">
           <input id="searchInput" type="search" placeholder="Search title, genre, actor..." autocomplete="off">
