@@ -55,6 +55,6 @@ INSERT INTO plans (id, name, price, duration_days, devices, quality) VALUES
 ('plan_1_year', '1 Year', 799.00, 365, 4, '4K');
 
 INSERT INTO titles (id, title, type, category, description, poster_url, trailer_url, video_url, is_premium) VALUES
-('title_spotlight', 'INDFLIXS Spotlight', 'movies', 'blockbuster', 'Featured OTT trailer slot', 'indflixs-logo.png', '', '', FALSE),
+('title_spotlight', 'INDFLIXS Logo Video', 'videos', 'videos', 'Official logo animation', 'indflixs-logo.png', '', 'uploads/indflixs-logo-video.mp4', FALSE),
 ('title_city_hearts', 'City Hearts', 'romance', 'romance', 'Modern romance stream', '', 'https://www.youtube.com/embed/dQw4w9WgXcQ', '', TRUE),
 ('title_little_heroes', 'Little Heroes', 'kids', 'kids', 'Kids adventure stream', '', 'https://www.youtube.com/embed/dQw4w9WgXcQ', '', FALSE);

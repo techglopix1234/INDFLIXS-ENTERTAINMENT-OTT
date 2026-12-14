@@ -5,7 +5,7 @@ const { MongoClient } = require("mongodb");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
-const MONGODB_DB = process.env.MONGODB_DB || "vglopixs";
+const MONGODB_DB = process.env.MONGODB_DB || "indflixs";
 const DATA_FILE = path.join(__dirname, "..", "database.json");
 const COLLECTIONS = ["users", "profiles", "plans", "titles", "subscriptions", "watchlist", "devices", "thankYouEmails"];
 

@@ -93,16 +93,14 @@
   "titles": [
     {
       "id": "title_spotlight",
-      "title": "INDFLIXS Spotlight",
-      "type": "movies",
-      "rail": "movies",
-      "category": "movies",
-      "description": "Featured OTT logo video slot",
-      "desc": "Featured OTT logo video slot",
+      "title": "INDFLIXS Logo Video",
+      "type": "videos",
+      "rail": "videos",
+      "category": "videos",
+      "description": "Official logo animation",
       "posterUrl": "indflixs-logo.png",
       "trailerUrl": "",
-      "videoUrl": "",
-      "video": "",
+      "videoUrl": "uploads/indflixs-logo-video.mp4",
       "isPremium": false,
       "premium": false,
       "img": "indflixs-logo.png"

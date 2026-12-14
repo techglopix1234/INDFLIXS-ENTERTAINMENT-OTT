@@ -38,7 +38,7 @@ Copy `.env.example` to `.env`, then fill in your real MongoDB and SMTP values. Y
 
 ```bash
 set MONGODB_URI=mongodb://127.0.0.1:27017
-set MONGODB_DB=vglopixs
+set MONGODB_DB=indflixs
 set SMTP_HOST=smtp.gmail.com
 set SMTP_PORT=587
 set SMTP_SECURE=false

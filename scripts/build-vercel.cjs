@@ -1,4 +1,4 @@
-const { cpSync, mkdirSync } = require("node:fs");
+const { cpSync, mkdirSync, rmSync } = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
@@ -13,17 +13,12 @@ const publicPaths = [
   "indflixs-logo.png",
   "indflixs-logo.jpg",
   "settings-icon.png",
-  "v-logo-transparent.png",
-  "company logo.png",
   "flags",
   "avtar",
-  "new logo",
-  "uploads/indflixs-entertainment-intro-web.mp4",
-  "uploads/vglopixs-logo-optimized.mp4",
-  "uploads/thumbnails/vglopixs-logo-optimized.jpg",
-  "uploads/thumbnails/logo video 1 10 sec (1).jpg",
-  "logo video 1 10 sec (1).mp4",
+  "uploads/indflixs-logo-video.mp4",
 ];
+
+rmSync(output, { recursive: true, force: true });
 
 for (const relativePath of publicPaths) {
   const target = path.join(output, relativePath);

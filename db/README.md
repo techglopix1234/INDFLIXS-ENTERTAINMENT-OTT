@@ -20,7 +20,7 @@ Required `.env` values:
 
 ```text
 MONGODB_URI=mongodb://127.0.0.1:27017
-MONGODB_DB=vglopixs
+MONGODB_DB=indflixs
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false

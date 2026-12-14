@@ -18,3 +18,5 @@ db/.vs/
 Thumbs.db
 
 /dist/
+
+.vs/

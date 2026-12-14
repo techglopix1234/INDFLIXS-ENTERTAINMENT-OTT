@@ -27,12 +27,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261214-background-video">
+  <link rel="stylesheet" href="style.css?v=20261214-logo-player">
 </head>
 <body class="has-site-background">
   <div class="site-background" aria-hidden="true">
     <video id="siteBackgroundVideo" class="site-background-video" muted loop playsinline preload="none"
-      poster="indflixs-logo.png" data-src="uploads/indflixs-entertainment-intro-web.mp4"></video>
+      poster="indflixs-logo.png"></video>
   </div>
   <aside class="side-nav" id="sideNav">
     <button class="brand-logo image-brand" type="button" onclick="scrollHome()" aria-label="INDFLIXS home">
@@ -65,6 +65,7 @@
           </span>
         </button>
         <div id="sectionMenu" class="section-menu" role="menu" aria-label="All sections">
+          <button type="button" onclick="openSectionFromMenu('all-videos')">All Videos</button>
           <button type="button" onclick="openSectionFromMenu('movies')">Movies</button>
           <button type="button" onclick="openSectionFromMenu('webseries')">Webseries</button>
           <button type="button" onclick="openSectionFromMenu('double-bill')">Double Bill</button>
@@ -111,12 +112,10 @@
 
 
   <main id="home" class="app-shell">
-    <header class="hero video-display-hero">
-      <div class="hero-background-space" aria-hidden="true"></div>
+    <header class="hero video-display-hero full-screen-intro" aria-label="INDFLIXS Entertainment">
       <div class="hero-copy">
-        <p id="heroSummary" class="summary">A premium OTT streaming space for blockbuster movies, top series, now streaming short zone, romance streams, kids shows, trailers, and future movie uploads.</p>
         <div class="hero-actions">
-          <button class="primary-btn" type="button" onclick="scrollToRail('movies')" title="Browse movies">Explore INDFLIXS</button>
+          <button class="primary-btn" type="button" onclick="scrollToRail('all-videos')">All Videos</button>
           <button class="secondary-btn" type="button" onclick="openMyList()">My List</button>
           <button id="backgroundVideoToggle" class="background-video-toggle" type="button" aria-label="Play background video" title="Play background video" hidden></button>
         </div>
@@ -132,6 +131,13 @@
 
 
 
+    <section id="all-videos" class="rail" aria-labelledby="allVideosHeading">
+      <div class="rail-heading">
+        <h2 id="allVideosHeading">All Videos</h2>
+      </div>
+      <div class="poster-row" id="allVideosRow"></div>
+    </section>
+
     <section id="double-bill" class="rail double-bill-rail" aria-labelledby="doubleBillTitle">
       <div class="double-bill-heading">
         <div>
@@ -146,7 +152,7 @@
 
     <section id="searchResults" class="rail hidden">
       <div class="rail-heading">
-        <h1>Search Results</h1>
+        <h1 id="resultsHeading">Search Results</h1>
         <span id="resultCount"></span>
       </div>
       <div class="poster-grid" id="searchGrid"></div>
@@ -631,7 +637,7 @@
     </span>
   </footer>
 
-  <script src="script.js?v=20261214-background-video"></script>
+  <script src="script.js?v=20261214-logo-player"></script>
 </body>
 </html>
 

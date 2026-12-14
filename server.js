@@ -27,7 +27,7 @@ try {
 const app = express();
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI || "";
-const MONGODB_DB = process.env.MONGODB_DB || "vglopixs";
+const MONGODB_DB = process.env.MONGODB_DB || "indflixs";
 const MONGO_COLLECTIONS = ["users", "profiles", "plans", "titles", "subscriptions", "watchlist", "continueWatching", "watchedVideos", "likes", "devices", "thankYouEmails"];
 let mongoClientPromise = null;
 let mongoSeedPromise = null;
@@ -99,10 +99,6 @@ function findBestPoster(video, posters, usedPosters, fallbackIndex) {
   const selected = best || posters.find(poster => !usedPosters.has(poster)) || posters[fallbackIndex] || posters[0];
   if (selected) usedPosters.add(selected);
   return selected;
-}
-
-function normalizeIndflixsTitle(value) {
-  return String(value || "").replace(/\bV?\s*GLOPIXS\b/gi, "INDFLIXS");
 }
 
 function isUsefulPhysicalTitle(title) {
@@ -536,9 +532,9 @@ app.get("/api/titles", asyncRoute(async (req, res) => {
   const database = await readDbAsync();
   res.json(database.titles.map(title => ({
     ...title,
-    title: normalizeIndflixsTitle(title.title),
-    description: normalizeIndflixsTitle(title.description),
-    desc: normalizeIndflixsTitle(title.desc)
+    title: String(title.title || ""),
+    description: String(title.description || ""),
+    desc: String(title.desc || title.description || "")
   })));
 }));
 
@@ -546,7 +542,7 @@ app.post("/api/titles", asyncRoute(async (req, res) => {
   const database = await readDbAsync();
   const title = {
     id: `title_${Date.now()}`,
-    title: normalizeIndflixsTitle(req.body.title),
+    title: String(req.body.title || "").trim(),
     type: req.body.type || "movies",
     category: req.body.category || req.body.type || "movies",
     description: req.body.description || "",
