@@ -13866,44 +13866,52 @@ body.search-active .hero-search.search-open {
   pointer-events: auto;
 }
 
-#home .hero-actions .background-video-toggle {
-  display: inline-grid !important;
-  width: 44px !important;
-  height: 44px !important;
-  flex: 0 0 44px;
-  place-items: center;
-  padding: 0 !important;
-  border: 1px solid rgba(245, 213, 101, 0.45) !important;
-  border-radius: 8px;
-  background: #090b10eb !important;
-  color: #f5d565 !important;
+.poster-card.demo-poster-card:hover .poster-image,
+.poster-card.demo-poster-card:focus-within .poster-image {
+  opacity: 1 !important;
 }
 
-#home .background-video-toggle[hidden] {
-  display: none !important;
+.poster-card.demo-poster-card {
+  --poster-glow: 180 122 46;
+  background: radial-gradient(ellipse at 50% 25%, rgb(var(--poster-glow) / 0.35), transparent 59%), #080909 !important;
 }
 
-.background-video-toggle::before {
-  width: 0;
-  height: 0;
-  margin-left: 2px;
-  border: 6px solid transparent;
-  border-right: 0;
-  border-left: 9px solid currentColor;
-  content: "";
+.poster-card.demo-poster-card:is([data-category="series"], [data-category="thriller"], [data-category="shorts"]) {
+  --poster-glow: 45 91 104;
 }
 
-.background-video-toggle[data-playing="true"]::before {
-  width: 10px;
-  height: 13px;
-  margin: 0;
-  border: 0;
-  border-inline: 3px solid currentColor;
+.poster-card.demo-poster-card:is([data-category="romance"], [data-category="drama"], [data-category="live"]) {
+  --poster-glow: 126 52 74;
 }
 
-#home .background-video-toggle:focus-visible {
-  outline: 2px solid #f5d565 !important;
-  outline-offset: 3px;
+.poster-card.demo-poster-card[data-category="kids"] {
+  --poster-glow: 59 111 84;
+}
+
+.poster-card.demo-poster-card .poster-image {
+  mix-blend-mode: screen;
+  object-position: center 35%;
+}
+
+.demo-poster-card .card-info p {
+  display: block !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+}
+
+.demo-poster-card .demo-badge {
+  background: #f5d565 !important;
+  color: #171108 !important;
+}
+
+.demo-double-bill-card {
+  background: radial-gradient(ellipse at 70% 30%, #594121, transparent 65%), #0a0b0b;
+}
+
+.demo-double-bill-card .double-bill-poster {
+  object-fit: contain !important;
+  object-position: center 32%;
+  mix-blend-mode: screen;
 }
 
 @media (max-width: 760px), (max-width: 1024px) and (pointer: coarse) {

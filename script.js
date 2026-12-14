@@ -80,54 +80,28 @@ function isPhoneViewport() {
 
 function initializeSiteBackground() {
   const video = document.getElementById("siteBackgroundVideo");
-  const toggle = document.getElementById("backgroundVideoToggle");
-  if (!video || !toggle) return;
+  if (!video) return;
 
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
-  let wantsPlayback = !motionPreference.matches && !connection?.saveData;
-
-  const updateToggle = () => {
-    const playing = !video.paused && !video.error;
-    const label = playing ? "Pause background video" : "Play background video";
-    toggle.dataset.playing = String(playing);
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
-  };
-
   const syncPlayback = () => {
-    if (!wantsPlayback || document.hidden || document.body.classList.contains("player-open")) {
+    if (motionPreference.matches || connection?.saveData || document.hidden || document.body.classList.contains("player-open")) {
       video.pause();
       return;
     }
 
     if (!video.hasAttribute("src")) video.src = logoVideoUrl;
-    video.play().catch(updateToggle);
+    video.play().catch(() => {});
   };
 
-  toggle.addEventListener("click", () => {
-    wantsPlayback = video.paused;
-    syncPlayback();
-  });
-  video.addEventListener("play", updateToggle);
-  video.addEventListener("pause", updateToggle);
   video.addEventListener("error", () => {
-    // The poster remains visible if the supplied video cannot be played.
     video.removeAttribute("src");
     video.load();
-    updateToggle();
   });
   document.addEventListener("visibilitychange", syncPlayback);
   document.getElementById("videoFrame")?.addEventListener("emptied", syncPlayback);
-  document.getElementById("videoFrame")?.addEventListener("loadstart", syncPlayback);
-  motionPreference.addEventListener("change", event => {
-    if (event.matches) {
-      wantsPlayback = false;
-      syncPlayback();
-    }
-  });
-  toggle.hidden = false;
-  updateToggle();
+  motionPreference.addEventListener("change", syncPlayback);
+  connection?.addEventListener("change", syncPlayback);
   syncPlayback();
 }
 
@@ -217,7 +191,10 @@ function matchesLanguage(item, language) {
 }
 
 function mergeTitles(newItems) {
-  const existing = new Map(titles.map((item, index) => [safeTitle(item).toLowerCase(), { item, index }]));
+  const existing = new Map();
+  titles.forEach((item, index) => {
+    if (!isCatalogueDemo(item)) existing.set(safeTitle(item).toLowerCase(), { item, index });
+  });
   const fresh = (newItems || []).filter(item => {
     const key = safeTitle(item).toLowerCase();
     const current = existing.get(key);
@@ -232,7 +209,27 @@ function mergeTitles(newItems) {
   return fresh.length;
 }
 
-let titles = [logoVideoTitle];
+const upcomingVideos = [
+  { type: "movies", rail: "movies", desc: "Movies" },
+  { type: "series", rail: "series", desc: "Webseries" },
+  { type: "movies", rail: "action", desc: "Action" },
+  { type: "series", rail: "thriller", desc: "Thriller" },
+  { type: "movies", rail: "drama", desc: "Drama" },
+  { type: "series", rail: "romance", desc: "Romance" },
+  { type: "kids", rail: "kids", desc: "Children" },
+  { type: "biography", rail: "biography", desc: "Biography" },
+  { type: "live", rail: "live", desc: "Live Show" },
+  { type: "shorts", rail: "shorts", desc: "Short Films" }
+].map(section => ({
+  ...section,
+  title: "INDFLIXS UPCOMING",
+  img: newLogoImageUrl,
+  video: logoVideoUrl,
+  duration: logoVideoTitle.duration,
+  premium: false
+}));
+
+let titles = [logoVideoTitle, ...upcomingVideos];
 
 const avatars = [
   { name: "Default Glow Smile", image: "avtar/Gemini_Generated_Image_oaqmkhoaqmkhoaqm2.PNG", color: "#f6c95a" },
@@ -283,6 +280,8 @@ function mapApiTitle(item) {
     rail,
     premium: Boolean(item.isPremium),
     desc: item.description || "Uploaded from INDFLIXS Studio",
+    genre: item.genre,
+    language: item.language,
 
     img: item.img || item.posterUrl || newLogoImageUrl,
     video: item.video || item.videoUrl || item.trailerUrl || "",
@@ -550,11 +549,18 @@ function makeCard(item) {
   const database = getDatabase();
   const posterSrc = resolvePosterImage(item);
   const logoCardClass = posterSrc === newLogoImageUrl ? " logo-poster-card" : "";
+  const isDemo = isCatalogueDemo(item);
+  const demoClass = isDemo ? " demo-poster-card" : "";
+  const watchLabel = isDemo ? "Watch Demo" : "Watch";
+  const title = escapeHtmlAttr(safeTitle(item));
+  const description = escapeHtmlAttr(item.desc || "");
   const duration = item.duration ? `<span class="duration-pill">${item.duration}</span>` : "";
   const language = item.language ? `<span class="card-lang-pill">${item.language}</span>` : "";
-  const previewSrc = resolveVideoSrc(item.video);
-  const previewAttrs = `data-src="${previewSrc}" preload="none"`;
-  const meta = [item.year || "2026", item.premium ? "Premium" : "Free", item.duration || item.download || "HD"]
+  const previewSrc = isDemo ? "" : resolveVideoSrc(item.video);
+  const preview = previewSrc
+    ? `<video class="card-preview-video" data-src="${escapeHtmlAttr(previewSrc)}" preload="none" muted loop playsinline></video>`
+    : "";
+  const meta = [item.year || "2026", isDemo ? "INDFLIXS Demo" : item.premium ? "Premium" : "Free", item.duration || item.download || "HD"]
     .filter(Boolean)
     .join(" &bull; ");
   const watchlistItem = {
@@ -577,27 +583,27 @@ function makeCard(item) {
   const watchlistKey = encodeURIComponent(JSON.stringify(watchlistItem)).replace(/'/g, "%27");
   const inWatchlist = isWatchlistItemAdded(watchlistItem, database.watchlist);
   return `
-    <article class="poster-card poster-intro-card modern-video-card${logoCardClass}" onmouseenter="previewCardVideo(this)" onmouseleave="stopCardVideo(this)" onclick="handlePosterCardClick(event, '${key}')" ondblclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)" title="Tap to watch">
+    <article class="poster-card poster-intro-card modern-video-card${logoCardClass}${demoClass}" data-category="${escapeHtmlAttr(item.rail || "")}" onmouseenter="previewCardVideo(this)" onmouseleave="stopCardVideo(this)" onclick="handlePosterCardClick(event, '${key}')" ondblclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)" title="${watchLabel}">
       <span class="card-play-ring" aria-hidden="true"></span>
-      <img class="poster-image" src="${posterSrc}" alt="${safeTitle(item)}" loading="lazy" decoding="async" fetchpriority="low">
-      <video class="card-preview-video" ${previewAttrs} muted loop playsinline></video>
+      <img class="poster-image" src="${escapeHtmlAttr(posterSrc)}" alt="" loading="lazy" decoding="async" fetchpriority="low">
+      ${preview}
       <div class="card-info">
         <div class="card-top-row">
-          <span class="badge ${item.premium ? "" : "free"}">${item.premium ? "Premium" : "Free"}</span>
+          <span class="badge ${isDemo ? "demo-badge" : item.premium ? "" : "free"}">${isDemo ? "Demo" : item.premium ? "Premium" : "Free"}</span>
           ${language}
           ${duration}
         </div>
-        <h3>${safeTitle(item)}</h3>
-        <p>${item.desc}</p>
+        <h3>${title}</h3>
+        <p>${description}</p>
       </div>
       <div class="card-hover-panel">
         <div class="card-hover-actions">
-          <button class="card-watch-btn" type="button" onclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)"><span aria-hidden="true">&#9654;</span> Watch</button>
+          <button class="card-watch-btn" type="button" onclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)"><span aria-hidden="true">&#9654;</span> ${watchLabel}</button>
           <button class="card-add-btn ${inWatchlist ? "is-added" : ""}" type="button" onclick="event.stopPropagation(); toggleWatchlistByKey('${watchlistKey}')" aria-label="${inWatchlist ? "Remove from My List" : "Add to My List"}">${inWatchlist ? "&#10003;" : "+"}</button>
         </div>
-        <h3>${safeTitle(item)}</h3>
+        <h3>${title}</h3>
         <div class="card-hover-meta">${meta}</div>
-        <p>${item.desc}</p>
+        <p>${description}</p>
       </div>
     </article>
   `;
@@ -608,15 +614,11 @@ function makeWatchlistPoster(item) {
 }
 
 function resolvePosterImage(item) {
-  const current = item?.img || "";
-  const video = item?.video || "";
-  if (/logo/i.test(current) || isLogoVideoSource(video)) return newLogoImageUrl;
-  const genericPoster = !current
-    || current === newLogoImageUrl
-    || current.includes("ChatGPT Image May")
-    || current.includes("uploads/thumbnails/");
-  if (!genericPoster) return current;
-  return current || newLogoImageUrl;
+  return item?.img || newLogoImageUrl;
+}
+
+function isCatalogueDemo(item) {
+  return item?.type !== "videos" && isLogoVideoSource(item?.video);
 }
 
 function isLogoVideoSource(video) {
@@ -758,14 +760,16 @@ function renderDoubleBill() {
     const poster = escapeHtmlAttr(resolvePosterImage(item) || newLogoImageUrl);
     const title = escapeHtmlAttr(safeTitle(item));
     const description = escapeHtmlAttr(item.desc || "A pick from the INDFLIXS library.");
-    return '<article class="double-bill-card">' +
+    const watchLabel = isCatalogueDemo(item) ? "Watch Demo" : "Watch this pick";
+    const cardClass = isCatalogueDemo(item) ? "double-bill-card demo-double-bill-card" : "double-bill-card";
+    return '<article class="' + cardClass + '">' +
       '<img class="double-bill-poster" src="' + poster + '" alt="" loading="lazy" decoding="async">' +
       '<div class="double-bill-shade" aria-hidden="true"></div>' +
       '<div class="double-bill-card-copy">' +
         '<div class="double-bill-card-meta"><span>' + label + '</span><span>0' + index + '</span></div>' +
         '<h3>' + title + '</h3>' +
         '<p>' + description + '</p>' +
-          '<button class="double-bill-watch" type="button" data-item-key="' + key + '">Watch this pick <span aria-hidden="true">&#9654;</span></button>' +
+          '<button class="double-bill-watch" type="button" data-item-key="' + key + '">' + watchLabel + ' <span aria-hidden="true">&#9654;</span></button>' +
       '</div>' +
     '</article>';
   };
@@ -782,33 +786,18 @@ function renderDoubleBill() {
 function renderRows() {
   renderDoubleBill();
 
-  const movies = titles.filter(item => item.rail === "movies");
-  const webseries = titles.filter(item => item.rail === "series");
-
-  const popularPicks = titles.filter(item => item !== logoVideoTitle)
-    .sort((a, b) => (Number(b.views) - Number(a.views)) || (Number(b.likes) - Number(a.likes)))
-    .slice(0, 10);
-  const action = titles.filter(item => /action/i.test(`${item.genre || ""} ${item.desc || ""}`));
-  const thriller = titles.filter(item => /thriller|mystery|crime/i.test(`${item.genre || ""} ${item.desc || ""}`));
-  const drama = titles.filter(item => /drama/i.test(`${item.genre || ""} ${item.desc || ""}`));
-  const romance = titles.filter(item => item.rail === "romance");
-  const children = titles.filter(item => item.rail === "kids");
-  const biography = titles.filter(item => item.rail === "biography");
-  const liveShow = titles.filter(item => item.rail === "live");
-
   const rows = {
-    allVideosRow: titles,
-    moviesRow: movies,
-    webseriesRow: webseries,
-
-    popularPicksRow: popularPicks,
-    actionRow: action,
-    thrillerRow: thriller,
-    dramaRow: drama,
-    romanceRow: romance,
-    childrenRow: children,
-    biographyRow: biography,
-    liveShowRow: liveShow
+    allVideosRow: getCatalogueTitles("all"),
+    moviesRow: getCatalogueTitles("movies"),
+    webseriesRow: getCatalogueTitles("series"),
+    popularPicksRow: getCatalogueTitles("mixed").slice(0, 10),
+    actionRow: getCatalogueTitles("action"),
+    thrillerRow: getCatalogueTitles("thriller"),
+    dramaRow: getCatalogueTitles("drama"),
+    romanceRow: getCatalogueTitles("romance"),
+    childrenRow: getCatalogueTitles("kids"),
+    biographyRow: getCatalogueTitles("biography"),
+    liveShowRow: getCatalogueTitles("live")
   };
 
   Object.entries(rows).forEach(([id, items]) => {
@@ -1177,18 +1166,28 @@ function wireSearchControls() {
 
 document.addEventListener("DOMContentLoaded", wireSearchControls);
 
+function getCatalogueTitles(type) {
+  if (type === "all") return titles;
+  if (type === "premium") return titles.filter(item => item.premium);
+  if (type === "mixed") {
+    return titles.filter(item => item !== logoVideoTitle)
+      .sort((a, b) => ((Number(b.views) || 0) - (Number(a.views) || 0))
+        || ((Number(b.likes) || 0) - (Number(a.likes) || 0)));
+  }
+
+  const genres = { action: /action/i, thriller: /thriller|mystery|crime/i, drama: /drama/i, romance: /romance|romantic/i };
+  const genre = genres[type];
+  return titles.filter(item => item.type === type || item.rail === type
+    || genre?.test(`${item.genre || ""} ${item.desc || ""}`));
+}
+
 function filterBy(type) {
   closeProfile();
   closeLanguageMenuNow();
   closeLogin();
   closePlayer();
-  const results = type === "all"
-    ? titles
-    : type === "premium"
-      ? titles.filter(item => item.premium)
-      : titles.filter(item => item.type === type);
-
-  showCatalogResults(results, type === "all" ? "All Videos" : "Search Results");
+  const section = INDFLIXS_SECTION_DATABASE.find(entry => entry.type === type);
+  showCatalogResults(getCatalogueTitles(type), type === "all" ? "All Videos" : section?.label || "Search Results");
 }
 
 function showCatalogResults(results, label) {
@@ -1632,7 +1631,7 @@ function renderVideoDetails(item) {
   const calculatedLikes = (item?.likes || 0) + (liked ? 1 : 0);
   const mini = document.getElementById("videoMiniTitle");
   if (mini) {
-    const sub = (item?.desc || "").split(".")[0].trim();
+    const sub = isCatalogueDemo(item) ? "INDFLIXS Demo" : (item?.desc || "").split(".")[0].trim();
     mini.innerHTML = sub
       ? `<span class="gx-sub">${sub}</span><strong>${title || "Video"}</strong>`
       : `<strong>${title || "Video"}</strong>`;
