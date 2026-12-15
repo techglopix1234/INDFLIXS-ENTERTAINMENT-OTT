@@ -28,6 +28,8 @@ let currentPlayerQuality = "auto";
 let playerSourceChange = null;
 let playerRestoredTime = false;
 let playerLoadingTimer = null;
+let playerRecoveryTimer = null;
+let watchAutoFallback = false;
 let watchIsBuffering = false;
 let watchReturnFocus = null;
 let lastContinueSaveAt = 0;
@@ -79,25 +81,50 @@ function initializeSiteBackground() {
   const video = document.getElementById("siteBackgroundVideo");
   if (!video) return;
 
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
+  let source = logoVideoUrl;
+  let loadingTimer;
+  const canPlay = () => !motion.matches && !connection?.saveData && !document.hidden
+    && !document.body.classList.contains("watch-open");
+  const trySmallerVideo = () => {
+    if (!canPlay() || source === logoVideoLowUrl) return;
+    source = logoVideoLowUrl;
+    syncPlayback();
+  };
+  const watchForSlowLoad = () => {
+    clearTimeout(loadingTimer);
+    if (!canPlay() || source !== logoVideoUrl) return;
+    const position = video.currentTime;
+    loadingTimer = setTimeout(() => {
+      if (video.readyState < 3 || video.currentTime === position) trySmallerVideo();
+    }, 6500);
+  };
   const syncPlayback = () => {
-    if (motionPreference.matches || connection?.saveData || document.hidden || document.body.classList.contains("watch-open")) {
+    if (!canPlay()) {
+      clearTimeout(loadingTimer);
       video.pause();
       return;
     }
 
-    if (!video.hasAttribute("src")) video.src = logoVideoUrl;
+    if (video.getAttribute("src") !== source) video.src = source;
+    watchForSlowLoad();
     video.play().catch(() => {});
   };
 
+  video.addEventListener("playing", () => clearTimeout(loadingTimer));
+  video.addEventListener("waiting", watchForSlowLoad);
   video.addEventListener("error", () => {
-    video.removeAttribute("src");
-    video.load();
+    clearTimeout(loadingTimer);
+    if (source === logoVideoUrl && canPlay()) trySmallerVideo();
+    else {
+      video.removeAttribute("src");
+      video.load();
+    }
   });
   document.addEventListener("visibilitychange", syncPlayback);
   document.addEventListener("watchplayerclose", syncPlayback);
-  motionPreference.addEventListener("change", syncPlayback);
+  motion.addEventListener("change", syncPlayback);
   connection?.addEventListener("change", syncPlayback);
   syncPlayback();
 }
@@ -1243,6 +1270,7 @@ function playTrailer(titleOrItem, autoStart = false) {
   lastContinueSaveAt = 0;
   playerSourceChange = null;
   currentPlayerQuality = "auto";
+  watchAutoFallback = false;
   player.classList.remove("hidden");
   document.body.classList.add("watch-open");
   for (const element of document.querySelectorAll("#sideNav, #home, #profilePanel, .app-shell-footer")) element.inert = true;
@@ -1567,6 +1595,7 @@ function setPlayerQuality(quality) {
   const video = document.getElementById("videoFrame");
   if (!currentVideo || !video || (quality !== "auto" && !getPlayerQualityOptions(currentVideo)[quality])) return;
   currentPlayerQuality = quality;
+  watchAutoFallback = false;
   document.getElementById("qualitySelect").value = quality;
   const source = getPlayerSource(quality);
   if (video.getAttribute("src") === source) return;
@@ -1577,6 +1606,7 @@ function setPlayerQuality(quality) {
 
 function loadWatchSource(source, resume) {
   const video = document.getElementById("videoFrame");
+  stopWatchLoading();
   playerSourceChange = resume;
   document.getElementById("watchError").hidden = true;
   document.getElementById("watchEnded").hidden = true;
@@ -1661,17 +1691,44 @@ function renderVideoDetails(item) {
 }
 
 function scheduleWatchLoading() {
-  clearTimeout(playerLoadingTimer);
-  playerLoadingTimer = setTimeout(() => {
-    if (!currentVideo || !document.getElementById("watchError").hidden) return;
-    watchIsBuffering = true;
-    document.getElementById("watchLoading").hidden = false;
-    updatePlayButton();
-  }, 220);
+  if (playerLoadingTimer === null && !watchIsBuffering) {
+    playerLoadingTimer = setTimeout(() => {
+      playerLoadingTimer = null;
+      if (!currentVideo || !document.getElementById("watchError").hidden) return;
+      watchIsBuffering = true;
+      document.getElementById("watchLoading").hidden = false;
+      updatePlayButton();
+    }, 220);
+  }
+  if (playerRecoveryTimer === null) playerRecoveryTimer = setTimeout(recoverStalledPlayback, 9500);
+}
+
+function recoverStalledPlayback() {
+  playerRecoveryTimer = null;
+  if (!currentVideo) return;
+  const video = document.getElementById("videoFrame");
+  const low = getPlayerQualityOptions(currentVideo)["360p"];
+  if (currentPlayerQuality === "auto" && !watchAutoFallback && low && video.getAttribute("src") !== low) {
+    watchAutoFallback = true;
+    loadWatchSource(low, playerSourceChange || { time: video.currentTime, playing: !video.paused });
+    return;
+  }
+  showWatchError();
+}
+
+function showWatchError() {
+  stopWatchLoading();
+  document.getElementById("videoFrame").pause();
+  document.getElementById("watchError").hidden = false;
+  updatePlayButton();
+  showPlayerControls(true);
 }
 
 function stopWatchLoading() {
   clearTimeout(playerLoadingTimer);
+  clearTimeout(playerRecoveryTimer);
+  playerLoadingTimer = null;
+  playerRecoveryTimer = null;
   watchIsBuffering = false;
   document.getElementById("watchLoading").hidden = true;
 }
@@ -1680,7 +1737,7 @@ function startCurrentVideo() {
   const video = document.getElementById("videoFrame");
   if (!video || !currentVideoSrc) return;
   if (video.ended) video.currentTime = 0;
-  if (video.error) {
+  if (video.error || !document.getElementById("watchError").hidden) {
     retryCurrentVideo();
     return;
   }
@@ -1690,6 +1747,7 @@ function startCurrentVideo() {
   }
   document.getElementById("watchEnded").hidden = true;
   const item = currentVideo;
+  scheduleWatchLoading();
   video.play().catch(error => {
     if (currentVideo !== item || error.name === "AbortError") return;
     stopWatchLoading();
@@ -1703,6 +1761,7 @@ function retryCurrentVideo() {
   if (!currentVideoSrc || !video) return;
   const time = playerSourceChange?.time ?? video.currentTime;
   currentPlayerQuality = "auto";
+  watchAutoFallback = false;
   configurePlayerQuality();
   loadWatchSource(currentVideoSrc, { time, playing: true });
 }
@@ -2021,13 +2080,12 @@ function wirePlayerControls() {
     if (video.getAttribute("src") !== currentVideoSrc) {
       const resume = playerSourceChange || { time: video.currentTime, playing: true };
       currentPlayerQuality = "auto";
+      watchAutoFallback = true;
       configurePlayerQuality();
       loadWatchSource(currentVideoSrc, resume);
       return;
     }
-    document.getElementById("watchError").hidden = false;
-    updatePlayButton();
-    showPlayerControls(true);
+    showWatchError();
   });
   document.addEventListener("fullscreenchange", updateWatchDisplayControls);
   for (const event of ["enterpictureinpicture", "leavepictureinpicture", "webkitpresentationmodechanged", "webkitbeginfullscreen", "webkitendfullscreen"]) {
