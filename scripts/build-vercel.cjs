@@ -16,6 +16,8 @@ const publicPaths = [
   "flags",
   "avtar",
   "uploads/indflixs-logo-video.mp4",
+  "uploads/indflixs-logo-video-360p.mp4",
+  "uploads/indflixs-intro-en.vtt",
 ];
 
 rmSync(output, { recursive: true, force: true });

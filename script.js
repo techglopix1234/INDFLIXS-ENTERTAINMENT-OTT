@@ -24,21 +24,18 @@ let editingProfileName = null;
 let editingProfileId = null;
 let suppressNavHistory = false;
 let appInitialized = false;
-let playbackSpeedIndex = 2;
-const playbackSpeeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
-let captionsOn = false;
-let currentCaptionMode = "off";
-let currentCaptionTrack = null;
-let currentQuality = "auto";
+let currentPlayerQuality = "auto";
+let playerSourceChange = null;
+let playerRestoredTime = false;
+let playerLoadingTimer = null;
+let watchIsBuffering = false;
+let watchReturnFocus = null;
 let lastContinueSaveAt = 0;
-let nextAutoplayTimer = null;
 let memberStateSyncTimer = null;
 let memberStateHydrating = false;
 const continueWatchingKey = "indflixsContinueWatching";
-const qualityOptions = ["480p", "720p", "1080p", "4k"];
-const qualityLabels = { auto: "Auto", "480p": "480p", "720p": "720p", "1080p": "1080p", "4k": "4K" };
-
 const logoVideoUrl = "uploads/indflixs-logo-video.mp4";
+const logoVideoLowUrl = "uploads/indflixs-logo-video-360p.mp4";
 const newLogoImageUrl = "indflixs-logo.png";
 const logoVideoTitle = {
   id: "title_spotlight",
@@ -85,7 +82,7 @@ function initializeSiteBackground() {
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
   const syncPlayback = () => {
-    if (motionPreference.matches || connection?.saveData || document.hidden || document.body.classList.contains("player-open")) {
+    if (motionPreference.matches || connection?.saveData || document.hidden || document.body.classList.contains("watch-open")) {
       video.pause();
       return;
     }
@@ -99,7 +96,7 @@ function initializeSiteBackground() {
     video.load();
   });
   document.addEventListener("visibilitychange", syncPlayback);
-  document.getElementById("videoFrame")?.addEventListener("emptied", syncPlayback);
+  document.addEventListener("watchplayerclose", syncPlayback);
   motionPreference.addEventListener("change", syncPlayback);
   connection?.addEventListener("change", syncPlayback);
   syncPlayback();
@@ -190,23 +187,34 @@ function matchesLanguage(item, language) {
   return getTitleLanguage(item).toLowerCase() === String(language || "").toLowerCase();
 }
 
+function getEpisodeKey(item) {
+  const seriesId = item?.seriesId;
+  const season = Number(item?.season) || 1;
+  const episode = Number(item?.episode);
+  return seriesId && Number.isInteger(episode) && episode > 0
+    ? "episode:" + JSON.stringify([seriesId, season, episode]) : "";
+}
+
+function getEpisodeLabel(item) {
+  if (!getEpisodeKey(item)) return "";
+  return "Season " + (Number(item.season) || 1) + " · Episode " + Number(item.episode);
+}
+
 function mergeTitles(newItems) {
+  const keyFor = item => getEpisodeKey(item) || "title:" + safeTitle(item).toLowerCase();
   const existing = new Map();
   titles.forEach((item, index) => {
-    if (!isCatalogueDemo(item)) existing.set(safeTitle(item).toLowerCase(), { item, index });
+    if (!isCatalogueDemo(item)) existing.set(keyFor(item), index);
   });
-  const fresh = (newItems || []).filter(item => {
-    const key = safeTitle(item).toLowerCase();
-    const current = existing.get(key);
-    if (current) {
-      titles[current.index] = { ...current.item, ...item };
-      return false;
-    }
-    existing.set(key, { item, index: titles.length });
-    return true;
-  });
-  if (fresh.length) titles = [...fresh, ...titles];
-  return fresh.length;
+  const added = new Map();
+  for (const item of newItems || []) {
+    const key = keyFor(item);
+    const index = existing.get(key);
+    if (index !== undefined) titles[index] = { ...titles[index], ...item };
+    else added.set(key, { ...added.get(key), ...item });
+  }
+  if (added.size) titles = [...added.values(), ...titles];
+  return added.size;
 }
 
 const upcomingVideos = [
@@ -285,6 +293,13 @@ function mapApiTitle(item) {
 
     img: item.img || item.posterUrl || newLogoImageUrl,
     video: item.video || item.videoUrl || item.trailerUrl || "",
+    qualities: item.qualities,
+    captions: item.captions,
+    introStart: item.introStart,
+    introEnd: item.introEnd || item.skipIntroAt,
+    seriesId: item.seriesId,
+    season: item.season,
+    episode: item.episode,
     likes: 0,
     views: 0,
     download: "Uploaded Video"
@@ -553,7 +568,7 @@ function makeCard(item) {
   const demoClass = isDemo ? " demo-poster-card" : "";
   const watchLabel = isDemo ? "Watch Demo" : "Watch";
   const title = escapeHtmlAttr(safeTitle(item));
-  const description = escapeHtmlAttr(item.desc || "");
+  const description = escapeHtmlAttr(getEpisodeLabel(item) || item.desc || "");
   const duration = item.duration ? `<span class="duration-pill">${item.duration}</span>` : "";
   const language = item.language ? `<span class="card-lang-pill">${item.language}</span>` : "";
   const previewSrc = isDemo ? "" : resolveVideoSrc(item.video);
@@ -566,6 +581,9 @@ function makeCard(item) {
   const watchlistItem = {
     catalogIndex: getCatalogIndex(item),
     title: safeTitle(item),
+    seriesId: item.seriesId,
+    season: item.season,
+    episode: item.episode,
     type: item.type,
     rail: item.rail,
     language: item.language,
@@ -640,6 +658,7 @@ function makeWatchedPoster(record) {
 }
 
 function previewCardVideo(card) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches || navigator.connection?.saveData) return;
   clearTimeout(hoverPreviewTimer);
   hoverPreviewTimer = setTimeout(() => {
     const video = card?.querySelector(".card-preview-video");
@@ -812,7 +831,7 @@ function renderRows() {
 function scrollPosterRow(rowId, direction) {
   const row = document.getElementById(rowId);
   if (!row) return;
-  row.scrollBy({ left: direction * Math.max(260, row.clientWidth * 0.82), behavior: "smooth" });
+  row.scrollBy({ left: direction * Math.max(260, row.clientWidth * 0.82), behavior: getScrollBehavior() });
   setTimeout(() => updatePosterRowArrows(row), 360);
 }
 
@@ -1028,7 +1047,7 @@ function searchTitles(revealResults = false) {
     : "<p>No titles found.</p>";
 
   if (revealResults || document.body.classList.contains("search-active")) {
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    section.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
   }
 }
 
@@ -1201,51 +1220,50 @@ function showCatalogResults(results, label) {
   grid.innerHTML = results.length
     ? results.map(item => makeCard(item)).join("")
     : "<p>No videos are available in this section yet.</p>";
-  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  section.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
 }
 
 function playTrailer(titleOrItem, autoStart = false) {
   const item = typeof titleOrItem === "string"
     ? titles.find(entry => safeTitle(entry) === titleOrItem)
     : titleOrItem;
-  const videoFrame = document.getElementById("videoFrame");
-  const playerModal = document.getElementById("playerModal");
-  if (!videoFrame || !playerModal) return;
-  const src = resolveVideoSrc(item?.video);
-  if (!src) {
+  const source = resolveVideoSrc(item?.video);
+  if (!source) {
     showToast("This video is unavailable.");
     return;
   }
-  currentVideo = item || null;
-  currentVideoSrc = src;
-  const playerCard = document.querySelector(".indflixs-player-card");
-  if (playerCard) {
-    playerCard.style.setProperty("--player-backdrop", `url("${resolvePosterImage(item) || newLogoImageUrl}")`);
-    playerCard.classList.add("poster-visible");
-  }
-  playerModal.classList.remove("hidden");
-  document.body?.classList.add("player-open");
+
+  const player = document.getElementById("watchPlayer");
+  const video = document.getElementById("videoFrame");
+  if (!currentVideo) watchReturnFocus = document.activeElement;
+  else saveContinueWatching(true);
+  currentVideo = item;
+  currentVideoSrc = source;
+  playerRestoredTime = false;
+  lastContinueSaveAt = 0;
+  playerSourceChange = null;
+  currentPlayerQuality = "auto";
+  player.classList.remove("hidden");
+  document.body.classList.add("watch-open");
+  for (const element of document.querySelectorAll("#sideNav, #home, #profilePanel, .app-shell-footer")) element.inert = true;
   document.getElementById("siteBackgroundVideo")?.pause();
-  clearNextAutoplay();
-  videoFrame.controls = false;
-  videoFrame.muted = false;
-  videoFrame.volume = Math.max(0.2, Math.min(1, Number(storageGet("indflixsPlayerVolume", "1")) || 1));
-  videoFrame.poster = resolvePosterImage(item) || newLogoImageUrl;
-  videoFrame.dataset.restoredContinue = "no";
-  videoFrame.dataset.qualitySrc = "";
-  videoFrame.src = src;
-  videoFrame.load();
-  videoFrame.pause();
-  setupGeneratedCaptions(item);
-  updateQualityControl("auto");
-  setPlayerQuality("auto", { silent: true });
-  showPlayerPoster(item);
+  closePlayerSettings();
+
+  const volume = Number(storageGet("indflixsPlayerVolume", "1"));
+  video.volume = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1;
+  video.muted = storageGet("indflixsPlayerMuted") === "true" || video.volume === 0;
+  video.poster = resolvePosterImage(item);
   renderVideoDetails(item);
+  configurePlayerQuality();
+  setupPlayerCaptions(item);
+  setPlaybackSpeed(storageGet("indflixsPlaybackSpeed", "1"));
+  loadWatchSource(getPlayerSource("auto"), null);
   updatePlayerClock();
+  updateWatchDisplayControls();
   updateMuteButton();
-  setPlayerPlayingState(false);
+  showPlayerControls(true);
+  player.focus({ preventScroll: true });
   if (autoStart) startCurrentVideo();
-  else showPlayerControls(true);
 }
 
 function playTrailerByKey(key, autoStart = false) {
@@ -1254,38 +1272,41 @@ function playTrailerByKey(key, autoStart = false) {
 
 function playTrailerRecordByKey(key, autoStart = false) {
   try {
-    const item = JSON.parse(decodeURIComponent(key));
-    const matched = getCatalogItem(item);
-    playTrailer(matched || item, autoStart);
+    const record = JSON.parse(decodeURIComponent(key));
+    playTrailer(getCatalogItem(record) || record, autoStart);
   } catch {
     playTrailerByKey(key, autoStart);
   }
 }
 
 function closePlayer() {
-  const playerModal = document.getElementById("playerModal");
-  const videoFrame = document.getElementById("videoFrame");
-  playerModal?.classList.add("hidden");
-  document.body?.classList.remove("player-open");
-  document.body?.classList.remove("player-landscape");
-  screen.orientation?.unlock?.();
+  const player = document.getElementById("watchPlayer");
+  if (!player || player.classList.contains("hidden")) return;
+  const video = document.getElementById("videoFrame");
   saveContinueWatching(true);
-  if (videoFrame) {
-    videoFrame.pause();
-    videoFrame.removeAttribute("src");
-    videoFrame.load();
-    videoFrame.poster = "";
-    videoFrame.controls = false;
-  }
-  clearNextAutoplay();
-  document.querySelector(".indflixs-player-card")?.classList.remove("poster-visible", "is-playing", "controls-visible");
-  document.getElementById("playerPosterOverlay")?.classList.remove("hidden");
-  document.getElementById("skipIntroBtn")?.classList.add("hidden");
-  clearTimeout(controlsTimer);
-  clearTimeout(playerClickTimer);
-  playerClickTimer = null;
   currentVideo = null;
   currentVideoSrc = "";
+  playerSourceChange = null;
+  stopWatchLoading();
+  clearTimeout(playerClickTimer);
+  clearTimeout(controlsTimer);
+  closePlayerSettings();
+  if (document.fullscreenElement === video.parentElement) document.exitFullscreen().catch(() => {});
+  if (document.pictureInPictureElement === video) document.exitPictureInPicture().catch(() => {});
+  if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen?.();
+  if (video.webkitPresentationMode === "picture-in-picture") video.webkitSetPresentationMode?.("inline");
+  player.classList.add("hidden");
+  document.body.classList.remove("watch-open");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  for (const track of video.querySelectorAll("track")) track.remove();
+  for (const element of document.querySelectorAll("#sideNav, #home, #profilePanel, .app-shell-footer")) element.inert = false;
+  document.dispatchEvent(new Event("watchplayerclose"));
+  const restoreFocus = watchReturnFocus?.isConnected && watchReturnFocus !== document.body
+    ? watchReturnFocus : document.querySelector(".hero-actions button");
+  restoreFocus?.focus({ preventScroll: true });
+  watchReturnFocus = null;
 }
 
 function createWatchlistEntry(item) {
@@ -1296,6 +1317,9 @@ function createWatchlistEntry(item) {
     profileName: getCurrentProfileName(),
     ownerKey: getCurrentOwnerKey(),
     title: safeTitle(item),
+    seriesId: item.seriesId,
+    season: item.season,
+    episode: item.episode,
     type: item.type,
     rail: item.rail,
     language: item.language,
@@ -1313,6 +1337,8 @@ function createWatchlistEntry(item) {
 
 function getWatchlistIdentity(item) {
   if (!item) return "";
+  const episodeKey = getEpisodeKey(item);
+  if (episodeKey) return episodeKey;
   return [
     safeTitle(item),
     item.type || "",
@@ -1440,578 +1466,573 @@ function getContinueId(item = currentVideo) {
 
 function getHistoryIdentity(item, options = {}) {
   if (!item) return "";
-  return [
-    options.ignoreCatalogIndex ? "" : Number.isInteger(Number(item.catalogIndex)) ? Number(item.catalogIndex) : getCatalogIndex(item),
-    safeTitle(item),
-    item.type || "",
-    item.rail || "",
-    item.img || "",
-    item.video || "",
-    item.desc || ""
-  ].join("||");
+  const episodeKey = getEpisodeKey(item);
+  if (episodeKey) return episodeKey;
+  const index = options.ignoreCatalogIndex ? "" : Number.isInteger(Number(item.catalogIndex)) ? Number(item.catalogIndex) : getCatalogIndex(item);
+  return index + "||" + getWatchlistIdentity(item);
+}
+
+function recordBelongsToCurrentViewer(record) {
+  if (getCurrentMemberEmail()) return recordBelongsToCurrentUser(record);
+  return !record?.userEmail && !record?.ownerKey && String(record?.id || "").startsWith("guest::");
+}
+
+function getContinueWatchingItems() {
+  const seen = new Set();
+  return [...(getDatabase().continueWatching || [])]
+    .filter(recordBelongsToCurrentViewer)
+    .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))
+    .filter(record => {
+      const identity = getHistoryIdentity(record, { ignoreCatalogIndex: true });
+      if (seen.has(identity)) return false;
+      seen.add(identity);
+      return true;
+    });
 }
 
 function findContinueRecord(item = currentVideo) {
-  const database = getDatabase();
-  const id = getContinueId(item);
-  return (database.continueWatching || []).filter(recordBelongsToCurrentUser).find(record => record.id === id);
+  const identity = getHistoryIdentity(item, { ignoreCatalogIndex: true });
+  return getContinueWatchingItems().find(record => getHistoryIdentity(record, { ignoreCatalogIndex: true }) === identity);
 }
-function saveWatchedVideo(item = currentVideo) {
-  if (!item) return;
-  const videoFrame = document.getElementById("videoFrame");
-  const duration = Number.isFinite(videoFrame?.duration) && videoFrame.duration > 0 ? videoFrame.duration : 0;
-  const time = Number.isFinite(videoFrame?.currentTime) ? videoFrame.currentTime : 0;
-  const percent = duration > 0 ? Math.min(1, Math.max(0, time / duration)) : 0;
-  const id = getContinueId(item);
-  const database = getDatabase();
-  database.watchedVideos = (database.watchedVideos || []).filter(record => record.id !== id);
-  database.watchedVideos.unshift({
-    id,
+
+function saveContinueWatching(force = false) {
+  const video = document.getElementById("videoFrame");
+  if (!currentVideo || !playerRestoredTime || playerSourceChange || !Number.isFinite(video.duration) || video.duration <= 0) return;
+  const time = video.currentTime;
+  if (time <= 0) return;
+  const now = Date.now();
+  if (!force && now - lastContinueSaveAt < 5000) return;
+  lastContinueSaveAt = now;
+
+  const item = currentVideo;
+  const percent = Math.max(0, Math.min(1, time / video.duration));
+  const record = {
+    id: getContinueId(item),
     catalogIndex: getCatalogIndex(item),
     title: safeTitle(item),
+    seriesId: item.seriesId,
+    season: item.season,
+    episode: item.episode,
     userEmail: getCurrentMemberEmail(),
     profileId: getCurrentProfileId(),
     profileName: getCurrentProfileName(),
     ownerKey: getCurrentOwnerKey(),
-    img: resolvePosterImage(item) || item.img || newLogoImageUrl,
+    img: resolvePosterImage(item),
     desc: item.desc || "",
     type: item.type || "movies",
     rail: item.rail || "",
     video: item.video || "",
     time,
-    duration,
+    duration: video.duration,
     percent,
-    updatedAt: new Date().toISOString()
-  });
-  saveDatabase(database);
-  renderWatchedList();
-}
-
-function getQualityCandidate(src, quality) {
-  if (!src || quality === "auto" || src.startsWith("blob:")) return src;
-  if (currentVideo?.qualities && currentVideo.qualities[quality]) return currentVideo.qualities[quality];
-  return src;
-}
-
-function chooseAutoQuality() {
-  const connection = navigator.connection || navigator.webkitConnection || navigator.mozConnection;
-  const downlink = Number(connection?.downlink || 0);
-  const width = Math.max(window.innerWidth || 0, screen.width || 0);
-  if (downlink >= 20 && width >= 1800) return "4k";
-  if (downlink >= 8 || width >= 1280) return "1080p";
-  if (downlink >= 3 || width >= 900) return "720p";
-  return "480p";
-}
-
-function updateQualityControl(value = currentQuality) {
-  const select = document.getElementById("qualitySelect");
-  if (select) select.value = value;
-}
-
-function setPlayerQuality(value, options = {}) {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame || !currentVideoSrc) return;
-  const requested = value || "auto";
-  const selected = requested === "auto" ? chooseAutoQuality() : requested;
-  const nextSrc = getQualityCandidate(currentVideoSrc, selected);
-  const wasPlaying = !videoFrame.paused;
-  const keepTime = Number.isFinite(videoFrame.currentTime) ? videoFrame.currentTime : 0;
-  currentQuality = requested;
-  updateQualityControl(requested);
-  if (videoFrame.dataset.qualitySrc !== nextSrc) {
-    videoFrame.dataset.qualitySrc = nextSrc;
-    videoFrame.src = nextSrc;
-    videoFrame.load();
-    videoFrame.addEventListener("loadedmetadata", () => {
-      if (keepTime > 0 && Number.isFinite(videoFrame.duration)) {
-        videoFrame.currentTime = Math.min(keepTime, Math.max(0, videoFrame.duration - 2));
-      }
-      if (wasPlaying) videoFrame.play().catch(() => {});
-    }, { once: true });
-    videoFrame.addEventListener("error", () => {
-      if (videoFrame.src !== currentVideoSrc) {
-        videoFrame.src = currentVideoSrc;
-        videoFrame.load();
-        if (wasPlaying) videoFrame.play().catch(() => {});
-        showToast("Selected quality file is not available. Playing original video.");
-      }
-    }, { once: true });
-  }
-  if (!options.silent) updatePlaybackSetting("Quality", requested === "auto" ? `Auto - ${qualityLabels[selected]}` : qualityLabels[requested]);
-}
-
-function saveContinueWatching(force = false) {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!currentVideo || !videoFrame || !Number.isFinite(videoFrame.duration) || videoFrame.duration <= 0) return;
-  const now = Date.now();
-  if (!force && now - lastContinueSaveAt < 5000) return;
-  lastContinueSaveAt = now;
-
-  saveWatchedVideo(currentVideo);
+    updatedAt: new Date(now).toISOString()
+  };
+  const identity = getHistoryIdentity(record, { ignoreCatalogIndex: true });
+  const keepOther = entry => !recordBelongsToCurrentViewer(entry)
+    || getHistoryIdentity(entry, { ignoreCatalogIndex: true }) !== identity;
   const database = getDatabase();
-  const id = getContinueId(currentVideo);
-  const percent = videoFrame.currentTime / videoFrame.duration;
-  const minContinueTime = Math.min(8, Math.max(1.5, videoFrame.duration * 0.15));
-  database.continueWatching = (database.continueWatching || []).filter(record => record.id !== id);
-  if (videoFrame.currentTime >= minContinueTime && percent < 0.95) {
-    database.continueWatching.unshift({
-      id,
-      catalogIndex: getCatalogIndex(currentVideo),
-      title: safeTitle(currentVideo),
-      userEmail: getCurrentMemberEmail(),
-      profileId: getCurrentProfileId(),
-      profileName: getCurrentProfileName(),
-      ownerKey: getCurrentOwnerKey(),
-      img: resolvePosterImage(currentVideo) || newLogoImageUrl,
-      desc: currentVideo.desc || "",
-      type: currentVideo.type || "movies",
-      rail: currentVideo.rail || "",
-      video: currentVideo.video || "",
-      time: videoFrame.currentTime,
-      duration: videoFrame.duration,
-      percent,
-      updatedAt: new Date().toISOString()
-    });
-  }
+  database.watchedVideos = [record, ...(database.watchedVideos || []).filter(keepOther)];
+  database.continueWatching = (database.continueWatching || []).filter(keepOther);
+  const minimum = Math.min(8, Math.max(1.5, video.duration * 0.15));
+  if (time >= minimum && percent < 0.95 && !video.ended) database.continueWatching.unshift(record);
   saveDatabase(database);
   storageSet(continueWatchingKey, JSON.stringify(database.continueWatching));
   renderContinueWatching();
   renderWatchedList();
 }
 
-function restoreContinuePosition() {
-  const videoFrame = document.getElementById("videoFrame");
-  const record = findContinueRecord(currentVideo);
-  if (!videoFrame || !record || videoFrame.dataset.restoredContinue === "yes") return;
-  const minContinueTime = Number.isFinite(videoFrame.duration)
-    ? Math.min(8, Math.max(1.5, videoFrame.duration * 0.15))
-    : 1.5;
-  if (record.time >= minContinueTime && Number.isFinite(videoFrame.duration) && record.time < videoFrame.duration - 1) {
-    videoFrame.currentTime = record.time;
-    showToast(`Continuing from ${formatPlayerTime(record.time)}`);
+function getPlayerQualityOptions(item) {
+  if (isLogoVideoSource(item?.video)) return { "360p": logoVideoLowUrl, "720p": logoVideoUrl };
+  return Object.fromEntries(Object.entries(item?.qualities || {})
+    .filter(([label, src]) => /^\d{3,4}p$/i.test(label) && resolveVideoSrc(src)));
+}
+
+function configurePlayerQuality() {
+  const select = document.getElementById("qualitySelect");
+  const options = Object.keys(getPlayerQualityOptions(currentVideo));
+  document.getElementById("watchQualityRow").hidden = !options.length;
+  select.replaceChildren(new Option("Auto", "auto"), ...options.map(label => new Option(label, label)));
+  select.value = currentPlayerQuality;
+}
+
+function getPlayerSource(quality) {
+  const variants = getPlayerQualityOptions(currentVideo);
+  if (quality === "auto") {
+    return navigator.connection?.saveData && variants["360p"] ? variants["360p"] : currentVideoSrc;
   }
-  videoFrame.dataset.restoredContinue = "yes";
+  return variants[quality] || currentVideoSrc;
+}
+
+function setPlayerQuality(quality) {
+  const video = document.getElementById("videoFrame");
+  if (!currentVideo || !video || (quality !== "auto" && !getPlayerQualityOptions(currentVideo)[quality])) return;
+  currentPlayerQuality = quality;
+  document.getElementById("qualitySelect").value = quality;
+  const source = getPlayerSource(quality);
+  if (video.getAttribute("src") === source) return;
+  saveContinueWatching(true);
+  const resume = playerSourceChange || { time: video.currentTime, playing: !video.paused };
+  loadWatchSource(source, resume);
+}
+
+function loadWatchSource(source, resume) {
+  const video = document.getElementById("videoFrame");
+  playerSourceChange = resume;
+  document.getElementById("watchError").hidden = true;
+  document.getElementById("watchEnded").hidden = true;
+  watchIsBuffering = false;
+  video.src = source;
+  video.load();
+  scheduleWatchLoading();
+  updatePlayButton();
+}
+
+function setupPlayerCaptions(item) {
+  const video = document.getElementById("videoFrame");
+  const select = document.getElementById("subtitleSelect");
+  for (const previous of video.querySelectorAll("track")) previous.remove();
+  const captions = isLogoVideoSource(item?.video)
+    ? [{ src: "uploads/indflixs-intro-en.vtt", language: "en", label: "English CC" }]
+    : Array.isArray(item?.captions) ? item.captions : [];
+  select.replaceChildren(new Option("Off", "off"));
+
+  for (const caption of captions) {
+    const src = resolveVideoSrc(caption?.src);
+    const language = String(caption?.language || "").trim();
+    if (!src || !language || [...select.options].some(option => option.value === language)) continue;
+    const track = document.createElement("track");
+    track.kind = "captions";
+    track.src = src;
+    track.srclang = language;
+    track.label = String(caption.label || language);
+    video.append(track);
+    select.add(new Option(track.label, language));
+  }
+
+  const hasCaptions = select.options.length > 1;
+  document.getElementById("watchSubtitleRow").hidden = !hasCaptions;
+  document.getElementById("watchCaption").hidden = !hasCaptions;
+  setCaptionMode(storageGet("indflixsCaptionLanguage", "off"), false);
+}
+
+function setCaptionMode(language, remember = true) {
+  const select = document.getElementById("subtitleSelect");
+  const video = document.getElementById("videoFrame");
+  if (![...select.options].some(option => option.value === language)) language = "off";
+  select.value = language;
+  for (const track of video.querySelectorAll("track")) {
+    track.track.mode = track.srclang === language ? "showing" : "disabled";
+  }
+  document.getElementById("watchCaption").setAttribute("aria-pressed", String(language !== "off"));
+  if (remember) storageSet("indflixsCaptionLanguage", language);
+}
+
+function toggleCaptions() {
+  const select = document.getElementById("subtitleSelect");
+  if (select.options.length < 2) return;
+  setCaptionMode(select.value === "off" ? select.options[1].value : "off");
+  showPlayerControls();
 }
 
 function getIntroEnd() {
-  const videoFrame = document.getElementById("videoFrame");
-  const configured = Number(currentVideo?.introEnd || currentVideo?.skipIntroAt || 90);
-  if (!videoFrame || !Number.isFinite(videoFrame.duration) || videoFrame.duration <= 0) return configured;
-  return Math.min(configured, Math.max(8, videoFrame.duration * 0.12));
+  const video = document.getElementById("videoFrame");
+  const end = Number(currentVideo?.introEnd || currentVideo?.skipIntroAt);
+  return Number.isFinite(video?.duration) && end > 0 && end < video.duration ? end : 0;
 }
 
 function updateSkipIntroVisibility() {
-  const videoFrame = document.getElementById("videoFrame");
+  const video = document.getElementById("videoFrame");
   const button = document.getElementById("skipIntroBtn");
-  if (!videoFrame || !button || !currentVideo) return;
-  const introEnd = getIntroEnd();
-  button.classList.toggle("hidden", videoFrame.paused || videoFrame.currentTime <= 1 || videoFrame.currentTime >= introEnd);
+  const end = getIntroEnd();
+  const start = Math.max(0, Number(currentVideo?.introStart) || 0);
+  button.hidden = !currentVideo || !end || video.paused || video.currentTime < start || video.currentTime >= end;
 }
 
 function skipIntro() {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame) return;
-  videoFrame.currentTime = Math.min(getIntroEnd(), Math.max(0, (videoFrame.duration || getIntroEnd()) - 2));
-  updatePlayerClock();
-  updateSkipIntroVisibility();
-  showToast("Intro skipped");
-}
-
-function clearNextAutoplay() {
-  clearTimeout(nextAutoplayTimer);
-  nextAutoplayTimer = null;
-  document.getElementById("nextEpisodePrompt")?.classList.add("hidden");
+  const end = getIntroEnd();
+  if (end) document.getElementById("videoFrame").currentTime = end;
+  showPlayerControls();
 }
 
 function renderVideoDetails(item) {
-  const database = getDatabase();
-  const title = safeTitle(item || {});
-  const inList = item ? isWatchlistItemAdded(item, database.watchlist) : false;
-  const liked = item ? database.likes.includes(title) : false;
-  const calculatedLikes = (item?.likes || 0) + (liked ? 1 : 0);
-  const mini = document.getElementById("videoMiniTitle");
-  if (mini) {
-    const sub = isCatalogueDemo(item) ? "INDFLIXS Demo" : (item?.desc || "").split(".")[0].trim();
-    mini.innerHTML = sub
-      ? `<span class="gx-sub">${sub}</span><strong>${title || "Video"}</strong>`
-      : `<strong>${title || "Video"}</strong>`;
-  } else {
-    setText("videoMiniTitle", title || "Video");
-  }
-  setText("videoLikes", `${formatCount(calculatedLikes)} Likes`);
-  setText("videoViews", `${formatCount(item?.views)} Views`);
-  const listStatus = document.getElementById("videoListStatus");
-  if (listStatus) listStatus.innerHTML = inList ? "&#10003;" : "&#10022;";
-  document.getElementById("likeButton")?.classList.toggle("liked", liked);
-  updatePlayButton();
+  const title = safeTitle(item);
+  setText("watchTitleName", title);
+  setText("watchTitleContext", getEpisodeLabel(item) || (isCatalogueDemo(item) ? `INDFLIXS DEMO · ${item.desc || "Upcoming"}` : item?.desc || ""));
 }
 
-function showPlayerPoster(item) {
-  const overlay = document.getElementById("playerPosterOverlay");
-  const image = document.getElementById("playerPosterImage");
-  const playerCard = document.querySelector(".indflixs-player-card");
-  if (image) {
-    image.src = resolvePosterImage(item) || item?.img || newLogoImageUrl;
-    image.alt = `${safeTitle(item || {})} poster`;
-  }
-  overlay?.classList.remove("hidden");
-  playerCard?.classList.add("poster-visible");
+function scheduleWatchLoading() {
+  clearTimeout(playerLoadingTimer);
+  playerLoadingTimer = setTimeout(() => {
+    if (!currentVideo || !document.getElementById("watchError").hidden) return;
+    watchIsBuffering = true;
+    document.getElementById("watchLoading").hidden = false;
+    updatePlayButton();
+  }, 220);
 }
 
-function setPlayerPlayingState(isPlaying) {
-  const playerCard = document.querySelector(".indflixs-player-card");
-  if (!playerCard) return;
-  playerCard.classList.toggle("is-playing", Boolean(isPlaying));
-  playerCard.classList.toggle("is-paused", !isPlaying);
-  if (isPlaying) {
-    playerCard.classList.remove("poster-visible");
-    document.getElementById("playerPosterOverlay")?.classList.add("hidden");
-  }
+function stopWatchLoading() {
+  clearTimeout(playerLoadingTimer);
+  watchIsBuffering = false;
+  document.getElementById("watchLoading").hidden = true;
 }
 
 function startCurrentVideo() {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame || !currentVideoSrc) return;
-  if (!videoFrame.src) {
-    videoFrame.src = currentVideoSrc;
-    videoFrame.load();
+  const video = document.getElementById("videoFrame");
+  if (!video || !currentVideoSrc) return;
+  if (video.ended) video.currentTime = 0;
+  if (video.error) {
+    retryCurrentVideo();
+    return;
   }
-  setPlayerPlayingState(true);
-  videoFrame.muted = false;
-  videoFrame.defaultMuted = false;
-  if (videoFrame.volume === 0) videoFrame.volume = Math.max(0.35, Number(storageGet("indflixsPlayerVolume", "1")) || 1);
-  saveWatchedVideo(currentVideo);
+  if (playerSourceChange) {
+    playerSourceChange.playing = true;
+    return;
+  }
+  document.getElementById("watchEnded").hidden = true;
   const item = currentVideo;
-  videoFrame.play().catch(() => {
-    if (currentVideo !== item || !videoFrame.paused) return;
-    showPlayerPoster(item);
-    setPlayerPlayingState(false);
+  video.play().catch(error => {
+    if (currentVideo !== item || error.name === "AbortError") return;
+    stopWatchLoading();
     updatePlayButton();
+    showPlayerControls(true);
   });
-  showPlayerControls(true);
 }
 
-function toggleLike() {
-  if (!currentVideo) return;
-  const database = getDatabase();
-  const title = safeTitle(currentVideo);
-  const index = database.likes.indexOf(title);
-
-  if (index >= 0) {
-    database.likes.splice(index, 1);
-    showToast("Like removed");
-  } else {
-    database.likes.push(title);
-    showToast("Liked");
-  }
-
-  saveDatabase(database);
-  renderVideoDetails(currentVideo);
+function retryCurrentVideo() {
+  const video = document.getElementById("videoFrame");
+  if (!currentVideoSrc || !video) return;
+  const time = playerSourceChange?.time ?? video.currentTime;
+  currentPlayerQuality = "auto";
+  configurePlayerQuality();
+  loadWatchSource(currentVideoSrc, { time, playing: true });
 }
 
-function updatePlaybackSetting(name, value) {
-  showToast(`${name}: ${value}`);
+function replayCurrentVideo() {
+  const video = document.getElementById("videoFrame");
+  video.currentTime = 0;
+  startCurrentVideo();
 }
 
 function formatPlayerTime(value) {
-  if (!Number.isFinite(value) || value < 0) return "0:00";
-  const minutes = Math.floor(value / 60);
-  const seconds = Math.floor(value % 60).toString().padStart(2, "0");
-  return `${minutes}:${seconds}`;
+  const total = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, "0");
+  return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
 }
 
 function updatePlayerClock() {
-  const videoFrame = document.getElementById("videoFrame");
+  const video = document.getElementById("videoFrame");
   const progress = document.getElementById("playerProgress");
-  if (!videoFrame) return;
-
-  setText("playerCurrentTime", formatPlayerTime(videoFrame.currentTime));
-  setText("playerDuration", formatPlayerTime(videoFrame.duration));
-  const remaining = Number.isFinite(videoFrame.duration)
-    ? Math.max(0, videoFrame.duration - videoFrame.currentTime)
-    : 0;
-  setText("playerRemaining", `-${formatPlayerTime(remaining)}`);
-
-  if (progress && Number.isFinite(videoFrame.duration) && videoFrame.duration > 0) {
-    const progressValue = Math.round((videoFrame.currentTime / videoFrame.duration) * Number(progress.max || 1000));
-    progress.value = progressValue;
-    progress.style.setProperty("--played", `${Math.max(0, Math.min(100, (progressValue / Number(progress.max || 1000)) * 100))}%`);
-  } else if (progress) {
-    progress.style.setProperty("--played", "0%");
+  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+  const played = duration ? Math.min(100, video.currentTime / duration * 100) : 0;
+  let buffered = played;
+  if (duration) {
+    for (let i = 0; i < video.buffered.length; i += 1) {
+      if (video.buffered.start(i) > video.currentTime) break;
+      buffered = Math.max(buffered, Math.min(100, video.buffered.end(i) / duration * 100));
+    }
   }
+  progress.disabled = !duration;
+  progress.value = Math.round(played * 10);
+  progress.style.setProperty("--played", `${played}%`);
+  progress.style.setProperty("--buffered", `${buffered}%`);
+  progress.setAttribute("aria-valuetext", `${formatPlayerTime(video.currentTime)} of ${formatPlayerTime(duration)}`);
+  setText("playerCurrentTime", formatPlayerTime(video.currentTime));
+  setText("playerDuration", formatPlayerTime(duration));
   updateSkipIntroVisibility();
-  saveContinueWatching(false);
 }
 
 function seekPlayer(value) {
-  const videoFrame = document.getElementById("videoFrame");
-  const progress = document.getElementById("playerProgress");
-  if (!videoFrame || !progress || !Number.isFinite(videoFrame.duration) || videoFrame.duration <= 0) return;
-  videoFrame.currentTime = (Number(value) / Number(progress.max || 1000)) * videoFrame.duration;
-  updatePlayerClock();
-  showPlayerControls(true);
+  const video = document.getElementById("videoFrame");
+  if (Number.isFinite(video.duration) && video.duration > 0) {
+    video.currentTime = Math.min(1, Math.max(0, Number(value) / 1000)) * video.duration;
+  }
+  showPlayerControls();
 }
 
 function skipPlayer(seconds) {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame) return;
-  const duration = Number.isFinite(videoFrame.duration) ? videoFrame.duration : videoFrame.currentTime + seconds;
-  videoFrame.currentTime = Math.max(0, Math.min(duration, videoFrame.currentTime + seconds));
-  updatePlayerClock();
-  showPlayerControls(true);
+  const video = document.getElementById("videoFrame");
+  if (Number.isFinite(video.duration)) {
+    video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
+  }
+  showPlayerControls();
 }
 
 function changeVolume(value) {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame) return;
-  videoFrame.volume = Number(value);
-  storageSet("indflixsPlayerVolume", String(videoFrame.volume));
-  videoFrame.muted = videoFrame.volume === 0;
+  const video = document.getElementById("videoFrame");
+  video.volume = Math.max(0, Math.min(1, Number(value)));
+  video.muted = video.volume === 0;
+  storageSet("indflixsPlayerVolume", String(video.volume));
+  storageSet("indflixsPlayerMuted", String(video.muted));
   updateMuteButton();
-  showPlayerControls(true);
+  showPlayerControls();
 }
 
 function updateMuteButton() {
-  const videoFrame = document.getElementById("videoFrame");
-  const muteButton = document.getElementById("playerMuteButton");
-  if (!videoFrame || !muteButton) return;
-  const muted = videoFrame.muted || videoFrame.volume === 0;
+  const video = document.getElementById("videoFrame");
+  const button = document.getElementById("playerMuteButton");
+  const muted = video.muted || video.volume === 0;
   const label = muted ? "Unmute" : "Mute";
-  muteButton.classList.toggle("is-muted", muted);
-  muteButton.setAttribute("aria-label", label);
-  muteButton.setAttribute("title", label);
-  muteButton.dataset.tooltip = label;
-  muteButton.innerHTML = '<span class="sound-icon-new" aria-hidden="true"><span class="sound-speaker"></span><span class="sound-wave sound-wave-one"></span><span class="sound-wave sound-wave-two"></span><span class="sound-slash"></span></span>';
+  button.textContent = muted ? "🔇︎" : "🔊︎";
+  button.setAttribute("aria-pressed", String(muted));
+  button.setAttribute("aria-label", label);
+  button.title = `${label} (M)`;
+  document.getElementById("playerVolume").value = muted ? 0 : video.volume;
 }
 
 function toggleMute() {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame) return;
-  videoFrame.muted = !videoFrame.muted;
-  if (!videoFrame.muted && videoFrame.volume === 0) videoFrame.volume = 1;
-  storageSet("indflixsPlayerVolume", String(videoFrame.volume));
+  const video = document.getElementById("videoFrame");
+  if (!video.volume) {
+    changeVolume(0.5);
+    return;
+  }
+  video.muted = !video.muted;
+  storageSet("indflixsPlayerMuted", String(video.muted));
   updateMuteButton();
-  showPlayerControls(true);
+  showPlayerControls();
 }
 
-function setPlaybackSpeed(value, { announce = true } = {}) {
-  const videoFrame = document.getElementById("videoFrame");
-  const rate = Number(value);
-  if (!Number.isFinite(rate) || rate <= 0) return;
-  if (videoFrame) videoFrame.playbackRate = rate;
-  const idx = playbackSpeeds.indexOf(rate);
-  if (idx >= 0) playbackSpeedIndex = idx;
-  const speedBtn = document.getElementById("speedToggleBtn");
-  if (speedBtn) {
-    speedBtn.textContent = `${rate}x`;
-    speedBtn.setAttribute("aria-label", `Playback speed ${rate}x`);
-    speedBtn.setAttribute("title", `Playback speed ${rate}x`);
-    speedBtn.dataset.tooltip = `Playback speed ${rate}x`;
-  }
-  const speedSelect = document.getElementById("playerSpeedSelect");
-  if (speedSelect) {
-    const label = `Playback speed ${rate}x`;
-    speedSelect.value = String(rate);
-    speedSelect.setAttribute("title", label);
-    speedSelect.dataset.tooltip = label;
-  }
-  storageSet("indflixsPlaybackSpeed", String(rate));
-  if (announce) updatePlaybackSetting("Speed", `${rate}x`);
-}
-
-function setupGeneratedCaptions(item) {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame || !window.VTTCue) return;
-  for (const track of videoFrame.textTracks || []) track.mode = "hidden";
-  currentCaptionTrack = videoFrame.addTextTrack("subtitles", "INDFLIXS Captions", currentCaptionMode === "off" ? "en" : currentCaptionMode);
-  const title = safeTitle(item || {});
-  const lines = {
-    en: [`${title} is now playing.`, "Presented by INDFLIXS.", "Enjoy the next scene."],
-    hi: [`${title} ab chal raha hai.`, "INDFLIXS ki taraf se.", "Agla scene enjoy kijiye."],
-    mr: [`${title} ??? ???? ???.`, "INDFLIXS ???? ????.", "????? ??? ???."]
-  };
-  (lines[currentCaptionMode] || lines.en).forEach((text, index) => {
-    try {
-      currentCaptionTrack.addCue(new VTTCue(index * 7, index * 7 + 5, text));
-    } catch {
-      /* Some browsers reject dynamic cues before metadata; captions still stay optional. */
-    }
-  });
-  currentCaptionTrack.mode = currentCaptionMode === "off" ? "hidden" : "showing";
-}
-
-function setCaptionMode(mode) {
-  currentCaptionMode = mode || "off";
-  captionsOn = currentCaptionMode !== "off";
-  const videoFrame = document.getElementById("videoFrame");
-  if (videoFrame) {
-    for (const track of videoFrame.textTracks || []) track.mode = "hidden";
-  }
-  if (captionsOn) setupGeneratedCaptions(currentVideo);
-  if (currentCaptionTrack) currentCaptionTrack.mode = captionsOn ? "showing" : "hidden";
-  const select = document.getElementById("subtitleSelect");
-  if (select) select.value = currentCaptionMode;
-  showToast(captionsOn ? `Subtitles: ${currentCaptionMode.toUpperCase()}` : "Subtitles off");
-}
-
-function reportCurrentVideo() {
-  showToast("Thanks. Report sent to INDFLIXS support.");
+function setPlaybackSpeed(value) {
+  const select = document.getElementById("playerSpeedSelect");
+  const rate = String(value);
+  if (![...select.options].some(option => option.value === rate)) return;
+  const video = document.getElementById("videoFrame");
+  video.defaultPlaybackRate = Number(rate);
+  video.playbackRate = Number(rate);
+  select.value = rate;
+  storageSet("indflixsPlaybackSpeed", rate);
 }
 
 function closePlayerSettings() {
-  document.getElementById("playerSettingsPanel")?.classList.add("hidden");
+  document.getElementById("playerSettingsPanel").hidden = true;
+  document.getElementById("watchSettings").setAttribute("aria-expanded", "false");
 }
 
-function togglePlayerSettings(event) {
-  event?.stopPropagation?.();
+function togglePlayerSettings() {
   const panel = document.getElementById("playerSettingsPanel");
-  if (!panel) return;
-  panel.classList.toggle("hidden");
-  showPlayerControls(true);
+  panel.hidden = !panel.hidden;
+  document.getElementById("watchSettings").setAttribute("aria-expanded", String(!panel.hidden));
+  showPlayerControls(!panel.hidden);
 }
 
-function playNextTitle(silent = false) {
-  if (!currentVideo) {
-    if (!silent) showToast("No video playing.");
-    return;
-  }
-  const sameRail = titles.filter(item => (item.rail || item.type) === (currentVideo.rail || currentVideo.type));
-  const list = sameRail.length > 1 ? sameRail : titles;
-  const key = safeTitle(currentVideo).toLowerCase();
-  const idx = list.findIndex(item => safeTitle(item).toLowerCase() === key);
-  if (idx < 0 || idx >= list.length - 1) {
-    if (!silent) showToast("No next episode in this row.");
-    return;
-  }
-  playTrailer(safeTitle(list[idx + 1]), true);
+function getNextEpisode() {
+  const season = Number(currentVideo?.season) || 1;
+  const episode = Number(currentVideo?.episode);
+  if (!currentVideo?.seriesId || !Number.isInteger(episode) || episode < 1) return;
+  return titles.filter(item => {
+    if (item.seriesId !== currentVideo.seriesId || !resolveVideoSrc(item.video)) return false;
+    const nextSeason = Number(item.season) || 1;
+    const nextEpisode = Number(item.episode);
+    return Number.isInteger(nextEpisode) && nextEpisode >= 1
+      && (nextSeason > season || (nextSeason === season && nextEpisode > episode));
+  }).sort((a, b) => ((Number(a.season) || 1) - (Number(b.season) || 1)) || (Number(a.episode) - Number(b.episode)))[0];
 }
 
-function handleVideoEnded() {
-  saveContinueWatching(true);
-  showPlayerControls(true);
-  if (isLogoVideoSource(currentVideo?.video)) return;
-  const prompt = document.getElementById("nextEpisodePrompt");
-  prompt?.classList.remove("hidden");
-  nextAutoplayTimer = setTimeout(() => playNextTitle(true), 2500);
+function playNextTitle() {
+  const next = getNextEpisode();
+  if (next) playTrailer(next, true);
 }
 
 function updatePlayButton() {
-  const videoFrame = document.getElementById("videoFrame");
-  const buttons = [
-    document.getElementById("playerPlayButton"),
-    document.getElementById("playerCenterPlayButton")
-  ].filter(Boolean);
-  if (!videoFrame || !buttons.length) return;
-  const icon = videoFrame.paused ? "&#9658;" : "&#10073;&#10073;";
-  const label = videoFrame.paused ? "Play" : "Pause";
-  buttons.forEach(button => {
-    button.innerHTML = icon;
-    button.setAttribute("aria-label", label);
-    button.setAttribute("title", label);
-    button.dataset.tooltip = label;
-  });
+  const video = document.getElementById("videoFrame");
+  const button = document.getElementById("playerPlayButton");
+  const center = document.getElementById("playerCenterPlayButton");
+  const paused = video.paused || video.ended;
+  const label = video.ended ? "Replay video" : paused ? "Play" : "Pause";
+  button.textContent = paused ? "▶" : "Ⅱ";
+  button.setAttribute("aria-label", label);
+  button.title = `${label} (Space)`;
+  center.hidden = !paused || watchIsBuffering || !document.getElementById("watchError").hidden
+    || !document.getElementById("watchEnded").hidden;
 }
 
 function togglePlayerPlayback() {
-  const videoFrame = document.getElementById("videoFrame");
-  if (!videoFrame) return;
-  if (videoFrame.paused) {
-    startCurrentVideo();
-  } else {
-    videoFrame.pause();
-  }
-  updatePlayButton();
-  showPlayerControls(true);
+  const video = document.getElementById("videoFrame");
+  if (video.ended) replayCurrentVideo();
+  else if (video.paused) startCurrentVideo();
+  else video.pause();
+  showPlayerControls();
 }
 
 async function togglePlayerFullscreen() {
-  const target = document.querySelector(".player-visual") || document.getElementById("videoFrame");
-  if (!target) return;
-  if (document.fullscreenElement) {
-    document.body?.classList.remove("player-landscape");
-    screen.orientation?.unlock?.();
-    await document.exitFullscreen?.();
-  } else {
-    document.body?.classList.add("player-landscape");
-    await target.requestFullscreen?.();
-    await screen.orientation?.lock?.("landscape").catch(() => {});
+  const stage = document.querySelector(".watch-stage");
+  const video = document.getElementById("videoFrame");
+  try {
+    if (document.fullscreenElement === stage && document.exitFullscreen) await document.exitFullscreen();
+    else if (document.fullscreenEnabled && stage.requestFullscreen) await stage.requestFullscreen();
+    else if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen?.();
+    else video.webkitEnterFullscreen?.();
+  } catch {
+    showPlayerControls(true);
   }
-  showPlayerControls(true);
 }
 
-function handlePlayerDoubleClick(event) {
-  if (event?.target?.closest?.("button, input, select, label")) return;
-  event?.preventDefault?.();
-  event?.stopPropagation?.();
-  clearTimeout(playerClickTimer);
-  playerClickTimer = null;
-  togglePlayerFullscreen();
+async function togglePictureInPicture() {
+  const video = document.getElementById("videoFrame");
+  try {
+    if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
+    else if (document.pictureInPictureEnabled && video.requestPictureInPicture) await video.requestPictureInPicture();
+    else if (video.webkitSupportsPresentationMode?.("picture-in-picture")) {
+      video.webkitSetPresentationMode(video.webkitPresentationMode === "picture-in-picture" ? "inline" : "picture-in-picture");
+    }
+  } catch {
+    showPlayerControls(true);
+  }
 }
 
-function hidePlayerControls() {
-  const playerCard = document.querySelector(".indflixs-player-card");
-  const videoFrame = document.getElementById("videoFrame");
-  if (!playerCard || !videoFrame || videoFrame.paused) return;
-  closePlayerSettings();
-  playerCard.classList.remove("controls-visible");
-  playerCard.classList.add("controls-hidden");
+function updateWatchDisplayControls() {
+  const video = document.getElementById("videoFrame");
+  const full = document.getElementById("watchFullscreen");
+  const pip = document.getElementById("watchPip");
+  full.hidden = !document.fullscreenEnabled && !video.webkitEnterFullscreen;
+  const fullscreen = Boolean(document.fullscreenElement === video.parentElement || video.webkitDisplayingFullscreen);
+  full.setAttribute("aria-pressed", String(fullscreen));
+  full.setAttribute("aria-label", fullscreen ? "Exit full screen" : "Full screen");
+  pip.hidden = !((document.pictureInPictureEnabled && video.requestPictureInPicture)
+    || video.webkitSupportsPresentationMode?.("picture-in-picture"));
+  pip.disabled = video.readyState < 1;
+  pip.setAttribute("aria-pressed", String(document.pictureInPictureElement === video || video.webkitPresentationMode === "picture-in-picture"));
 }
 
 function showPlayerControls(hold = false) {
-  const playerCard = document.querySelector(".indflixs-player-card");
-  const videoFrame = document.getElementById("videoFrame");
-  if (!playerCard || !videoFrame) return;
-  playerCard.classList.add("controls-visible");
-  playerCard.classList.remove("controls-hidden");
-  videoFrame.controls = false;
+  const player = document.getElementById("watchPlayer");
+  const video = document.getElementById("videoFrame");
   clearTimeout(controlsTimer);
-  if (!hold && !videoFrame.paused) controlsTimer = setTimeout(hidePlayerControls, 1900);
+  player.classList.remove("controls-hidden");
+  if (hold || !currentVideo || video.paused || !document.getElementById("playerSettingsPanel").hidden) return;
+  controlsTimer = setTimeout(() => {
+    if (!player.querySelector(":focus-visible")) player.classList.add("controls-hidden");
+  }, 3000);
 }
 
-function markPlayerMovement() {
-  showPlayerControls(false);
+function handleWatchKeys(event) {
+  const player = document.getElementById("watchPlayer");
+  if (event.key === "Tab") {
+    const controls = [...player.querySelectorAll("button:not(:disabled), input:not(:disabled), select")]
+      .filter(element => !element.closest("[hidden]") && getComputedStyle(element).visibility !== "hidden");
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls.at(-1);
+    const active = document.activeElement;
+    if (!controls.includes(active) || (event.shiftKey ? active === first : active === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+    return;
+  }
+  if (event.key === "Escape" && !document.getElementById("playerSettingsPanel").hidden) {
+    event.preventDefault();
+    event.stopPropagation();
+    closePlayerSettings();
+    document.getElementById("watchSettings").focus();
+    return;
+  }
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("input, select, textarea, [contenteditable]")) return;
+  if (event.key === " " && event.target.closest("button")) return;
+  const video = document.getElementById("videoFrame");
+  switch (event.key.toLowerCase()) {
+    case " ":
+    case "k": togglePlayerPlayback(); break;
+    case "arrowleft": skipPlayer(-10); break;
+    case "arrowright": skipPlayer(10); break;
+    case "arrowup": changeVolume(video.volume + 0.1); break;
+    case "arrowdown": changeVolume(video.volume - 0.1); break;
+    case "m": toggleMute(); break;
+    case "f": togglePlayerFullscreen(); break;
+    case "c": toggleCaptions(); break;
+    default: return;
+  }
+  event.preventDefault();
 }
 
 function wirePlayerControls() {
-  const playerCard = document.querySelector(".indflixs-player-card");
-  const videoFrame = document.getElementById("videoFrame");
-  if (!playerCard || !videoFrame) return;
-
-  videoFrame.addEventListener("play", () => {
-    setPlayerPlayingState(true);
-    updatePlayButton();
-    showPlayerControls(false);
+  const player = document.getElementById("watchPlayer");
+  const video = document.getElementById("videoFrame");
+  player.addEventListener("pointermove", () => showPlayerControls());
+  player.addEventListener("focusin", () => showPlayerControls(true));
+  player.addEventListener("keydown", handleWatchKeys);
+  player.addEventListener("click", event => {
+    if (!event.target.closest(".watch-settings")) closePlayerSettings();
   });
-  videoFrame.addEventListener("pause", () => {
-    setPlayerPlayingState(false);
+  video.addEventListener("click", () => {
+    if (player.classList.contains("controls-hidden")) {
+      showPlayerControls();
+      return;
+    }
+    clearTimeout(playerClickTimer);
+    playerClickTimer = setTimeout(togglePlayerPlayback, 200);
+  });
+  video.addEventListener("dblclick", () => {
+    clearTimeout(playerClickTimer);
+    togglePlayerFullscreen();
+  });
+  video.addEventListener("loadedmetadata", () => {
+    if (!currentVideo) return;
+    const resume = playerSourceChange;
+    playerSourceChange = null;
+    if (resume?.time > 0 && Number.isFinite(video.duration)) {
+      video.currentTime = Math.min(resume.time, Math.max(0, video.duration - 0.2));
+    } else if (!playerRestoredTime) {
+      const record = findContinueRecord(currentVideo);
+      if (record?.time > 0 && record.time < video.duration - 0.2) video.currentTime = record.time;
+    }
+    playerRestoredTime = true;
+    stopWatchLoading();
+    updatePlayerClock();
+    updateWatchDisplayControls();
+    updatePlayButton();
+    if (resume?.playing) startCurrentVideo();
+  });
+  video.addEventListener("waiting", () => {
+    if (!video.paused) scheduleWatchLoading();
+  });
+  video.addEventListener("playing", () => {
+    stopWatchLoading();
     updatePlayButton();
     showPlayerControls();
   });
-  videoFrame.addEventListener("click", () => {
-    clearTimeout(playerClickTimer);
-    playerClickTimer = setTimeout(() => {
-      togglePlayerPlayback();
-      playerClickTimer = null;
-    }, 220);
-  });
-  videoFrame.addEventListener("dblclick", handlePlayerDoubleClick);
-  playerCard.addEventListener("dblclick", handlePlayerDoubleClick);
-  playerCard.addEventListener("mouseenter", markPlayerMovement);
-  playerCard.addEventListener("mousemove", markPlayerMovement);
-  playerCard.addEventListener("touchstart", markPlayerMovement, { passive: true });
-  playerCard.addEventListener("click", event => {
-    if (!event.target.closest(".player-settings-wrap")) closePlayerSettings();
-  });
-  videoFrame.addEventListener("loadedmetadata", () => {
-    restoreContinuePosition();
-    updatePlayerClock();
+  video.addEventListener("play", updatePlayButton);
+  video.addEventListener("pause", () => {
+    if (!playerSourceChange) stopWatchLoading();
+    updatePlayButton();
     updateSkipIntroVisibility();
+    if (currentVideo) saveContinueWatching(true);
+    showPlayerControls(true);
   });
-  videoFrame.addEventListener("timeupdate", updatePlayerClock);
-  videoFrame.addEventListener("volumechange", updateMuteButton);
-  videoFrame.addEventListener("ended", handleVideoEnded);
-  const savedRate = Number(storageGet("indflixsPlaybackSpeed", "1") || "1");
-  if (Number.isFinite(savedRate)) setPlaybackSpeed(savedRate, { announce: false });
+  video.addEventListener("progress", updatePlayerClock);
+  video.addEventListener("timeupdate", () => {
+    updatePlayerClock();
+    saveContinueWatching();
+  });
+  video.addEventListener("volumechange", updateMuteButton);
+  video.addEventListener("ended", () => {
+    if (!currentVideo) return;
+    saveContinueWatching(true);
+    stopWatchLoading();
+    document.getElementById("watchNext").hidden = !getNextEpisode();
+    document.getElementById("watchEnded").hidden = false;
+    updatePlayButton();
+    showPlayerControls(true);
+  });
+  video.addEventListener("error", () => {
+    if (!currentVideo) return;
+    stopWatchLoading();
+    if (video.getAttribute("src") !== currentVideoSrc) {
+      const resume = playerSourceChange || { time: video.currentTime, playing: true };
+      currentPlayerQuality = "auto";
+      configurePlayerQuality();
+      loadWatchSource(currentVideoSrc, resume);
+      return;
+    }
+    document.getElementById("watchError").hidden = false;
+    updatePlayButton();
+    showPlayerControls(true);
+  });
+  document.addEventListener("fullscreenchange", updateWatchDisplayControls);
+  for (const event of ["enterpictureinpicture", "leavepictureinpicture", "webkitpresentationmodechanged", "webkitbeginfullscreen", "webkitendfullscreen"]) {
+    video.addEventListener(event, updateWatchDisplayControls);
+  }
 }
 
 function rememberProfileStep(view) {
@@ -2181,7 +2202,7 @@ function renderAvatars() {
     </button>
   `).join("");
   requestAnimationFrame(() => {
-    grid.querySelector(".avatar-option.active")?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    grid.querySelector(".avatar-option.active")?.scrollIntoView({ behavior: getScrollBehavior(), block: "nearest", inline: "center" });
   });
 }
 
@@ -2553,15 +2574,7 @@ function renderWatchedList() {
   const count = document.getElementById("watchedListCount");
   if (!grid || !count) return;
 
-  const database = getDatabase();
-  const seen = new Set();
-  const items = (database.continueWatching || [])
-    .filter(recordBelongsToCurrentUser)
-    .filter(record => {
-      if (seen.has(record.id)) return false;
-      seen.add(record.id);
-      return true;
-    });
+  const items = getContinueWatchingItems();
 
   count.textContent = `${items.length} ${items.length === 1 ? "video" : "videos"}`;
   grid.innerHTML = items.length
@@ -2597,42 +2610,49 @@ function openMyList() {
   }
 }
 
+function makeResumeCard(record) {
+  const key = encodeURIComponent(JSON.stringify(record)).replace(/'/g, "%27");
+  const identity = encodeURIComponent(record.id || "").replace(/'/g, "%27");
+  const percent = Math.max(0, Math.min(100, Math.round(Number(record.percent || 0) * 100)));
+  const left = Math.max(0, record.duration - record.time);
+  const title = escapeHtmlAttr(safeTitle(record));
+  const label = getEpisodeLabel(record) || (isCatalogueDemo(record) ? record.desc : "");
+  const detail = label ? escapeHtmlAttr(label) + " · " : "";
+  return `
+    <article class="watch-resume-card">
+      <button type="button" class="watch-resume-play" onclick="playTrailerRecordByKey('${key}', true)" aria-label="Resume ${title}${record.desc ? ` · ${escapeHtmlAttr(record.desc)}` : ""}">
+        <span class="watch-resume-art"><img src="${escapeHtmlAttr(resolvePosterImage(record))}" alt="" loading="lazy"><span aria-hidden="true">▶</span></span>
+        <span class="watch-resume-copy">
+          <strong>${title}</strong>
+          <span>${detail}${formatPlayerTime(left)} left</span>
+        </span>
+        <span class="watch-resume-progress" aria-hidden="true"><i style="width:${percent}%"></i></span>
+      </button>
+      <button type="button" class="watch-resume-remove" onclick="removeContinueWatching('${identity}')" aria-label="Remove ${title} from Continue Watching" title="Remove from Continue Watching">×</button>
+    </article>`;
+}
+
 function renderContinueWatching() {
-  const grid = document.getElementById("continueGrid");
-  const heading = document.getElementById("continueHeading");
-  if (!grid || !heading) return;
-
-  const database = getDatabase();
-  const items = (database.continueWatching || [])
-    .filter(recordBelongsToCurrentUser)
-    .slice(0, 6);
-
-  heading.textContent = `Continue Watching for ${formatUserName(getCurrentProfileName() || "You")}`;
-  grid.innerHTML = items.length ? items.map(record => {
-    const item = watchlistEntryToItem(record) || record;
-    const key = encodeURIComponent(JSON.stringify(item)).replace(/'/g, "%27");
-    const continueId = encodeURIComponent(record.id || "").replace(/'/g, "%27");
-    const percent = Math.max(3, Math.min(100, Math.round((record.percent || 0) * 100)));
-    return `
-      <article class="continue-card" onclick="playTrailerRecordByKey('${key}', true)" ondblclick="playTrailerRecordByKey('${key}', true)">
-        <button class="continue-remove-btn" type="button" onclick="event.stopPropagation(); removeContinueWatching('${continueId}')" aria-label="Remove ${escapeHtmlAttr(record.title || "video")} from Continue Watching" title="Remove from Continue Watching">&times;</button>
-        <img src="${resolvePosterImage(item) || record.img || newLogoImageUrl}" alt="${record.title}" loading="lazy">
-        <div>
-          <strong>${record.title}</strong>
-          <span>${formatPlayerTime(record.time || 0)} watched</span>
-          <span class="continue-progress"><i style="width: ${percent}%"></i></span>
-        </div>
-      </article>
-    `;
-  }).join("") : "<p class=\"empty-state\">Start a video and it will appear here.</p>";
+  const items = getContinueWatchingItems().slice(0, 8);
+  const home = document.getElementById("homeContinue");
+  const homeGrid = document.getElementById("homeContinueGrid");
+  const markup = items.map(makeResumeCard).join("");
+  if (home && homeGrid) {
+    home.classList.toggle("hidden", !items.length);
+    homeGrid.innerHTML = markup;
+  }
+  const profileGrid = document.getElementById("continueGrid");
+  if (profileGrid) profileGrid.innerHTML = markup || '<p class="empty-state">Watch a video and it will appear here.</p>';
 }
 
 function removeContinueWatching(encodedId) {
   const id = decodeURIComponent(encodedId || "");
   const database = getDatabase();
-  database.continueWatching = (database.continueWatching || []).filter(record => {
-    return !recordBelongsToCurrentUser(record) || record.id !== id;
-  });
+  const target = database.continueWatching.find(record => record.id === id && recordBelongsToCurrentViewer(record));
+  if (!target) return;
+  const identity = getHistoryIdentity(target, { ignoreCatalogIndex: true });
+  database.continueWatching = database.continueWatching.filter(record => !recordBelongsToCurrentViewer(record)
+    || getHistoryIdentity(record, { ignoreCatalogIndex: true }) !== identity);
   saveDatabase(database);
   storageSet(continueWatchingKey, JSON.stringify(database.continueWatching));
   renderContinueWatching();
@@ -2711,7 +2731,7 @@ function openPaymentOptions(planName, price) {
   if (planText) planText.textContent = `${planName} - ${price}`;
   const panel = document.getElementById("paymentPanel");
   panel?.classList.remove("hidden");
-  panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  panel?.scrollIntoView({ behavior: getScrollBehavior(), block: "nearest" });
 }
 
 function closePaymentOptions() {
@@ -3516,7 +3536,7 @@ function goBackPage() {
     return;
   }
 
-  const player = document.getElementById("playerModal");
+  const player = document.getElementById("watchPlayer");
   if (player && !player.classList.contains("hidden")) {
     closePlayer();
     return;
@@ -3568,7 +3588,7 @@ function revealCatalogSection(id) {
     return;
   }
   document.getElementById("searchResults")?.classList.add("hidden");
-  section?.scrollIntoView({ behavior: "smooth", block: "start" });
+  section?.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
 }
 
 function setActiveNav(id, link = null) {
@@ -3683,7 +3703,7 @@ function showLanguageTitles(language) {
     : isAllLanguage
       ? "<p>No videos added yet.</p>"
       : `<p>No videos added for ${language} yet.</p>`;
-  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  section.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
 }
 
 function wireLanguageDropdown() {
@@ -3796,6 +3816,10 @@ document.addEventListener("visibilitychange", () => {
 });
 
 window.addEventListener("popstate", event => {
+  if (currentVideo) {
+    closePlayer();
+    return;
+  }
   const panel = document.getElementById("profilePanel");
   if (panel && !panel.classList.contains("hidden")) {
     if (profileViewStack.length > 1) {
@@ -3817,6 +3841,30 @@ window.addEventListener("popstate", event => {
   revealCatalogSection(section);
   suppressNavHistory = false;
 });
+
+function initializeCatalogueMotion() {
+  if (!("IntersectionObserver" in window)) return;
+  const hero = document.querySelector(".full-screen-intro");
+  const nav = document.getElementById("sideNav");
+  if (hero && nav) {
+    new IntersectionObserver(([entry]) => nav.classList.toggle("ott-nav-scrolled", entry.intersectionRatio < 0.25), {
+      threshold: [0, 0.25]
+    }).observe(hero);
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("ott-reveal");
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.1 });
+  document.querySelectorAll("#home > .rail").forEach(section => observer.observe(section));
+}
+
+function getScrollBehavior() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+}
 
 function initializeApp() {
   if (appInitialized) return;
@@ -3875,6 +3923,7 @@ function initializeApp() {
   syncRailLabelsFromDatabase();
   renderRows();
   initializeSiteBackground();
+  initializeCatalogueMotion();
   window.addEventListener("resize", () => {
     markMobileRuntime();
     mountPosterRowArrows();
@@ -3897,7 +3946,7 @@ function onGlobalShortcutKeyDown(event) {
   if (event.key !== "Escape" && event.key !== "Esc") return;
   const loginOpen = document.getElementById("loginModal")?.classList.contains("hidden") === false;
   const profileOpen = document.getElementById("profilePanel")?.classList.contains("hidden") === false;
-  const playerOpen = document.getElementById("playerModal")?.classList.contains("hidden") === false;
+  const playerOpen = document.getElementById("watchPlayer")?.classList.contains("hidden") === false;
   const paymentOpen = document.getElementById("paymentPanel")?.classList.contains("hidden") === false;
   const langOpen = document.getElementById("languageMenu")?.classList.contains("is-open");
   if (langOpen) {

@@ -538,6 +538,34 @@ app.get("/api/titles", asyncRoute(async (req, res) => {
   })));
 }));
 
+function getPlaybackMetadata(body) {
+  const metadata = {};
+  const mediaPath = value => typeof value === "string" ? value.trim() : "";
+  const qualities = Object.entries(body.qualities || {})
+    .filter(([quality, src]) => /^[0-9]{3,4}p$/i.test(quality) && mediaPath(src))
+    .map(([quality, src]) => [quality, mediaPath(src)]);
+  if (qualities.length) metadata.qualities = Object.fromEntries(qualities);
+  if (Array.isArray(body.captions)) {
+    const captions = body.captions.filter(track => mediaPath(track?.src) && typeof track.language === "string")
+      .map(track => ({ src: mediaPath(track.src), language: track.language.trim(), label: String(track.label || track.language).trim() }))
+      .filter(track => /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(track.language));
+    if (captions.length) metadata.captions = captions;
+  }
+  const start = Math.max(0, Number(body.introStart) || 0);
+  const end = Number(body.introEnd);
+  if (Number.isFinite(end) && end > start) {
+    metadata.introStart = start;
+    metadata.introEnd = end;
+  }
+  const seriesId = typeof body.seriesId === "string" ? body.seriesId.trim() : "";
+  const season = Number(body.season || 1);
+  const episode = Number(body.episode);
+  if (seriesId && Number.isInteger(season) && season > 0 && Number.isInteger(episode) && episode > 0) {
+    Object.assign(metadata, { seriesId, season, episode });
+  }
+  return metadata;
+}
+
 app.post("/api/titles", asyncRoute(async (req, res) => {
   const database = await readDbAsync();
   const title = {
@@ -549,6 +577,7 @@ app.post("/api/titles", asyncRoute(async (req, res) => {
     posterUrl: req.body.posterUrl || "",
     trailerUrl: req.body.trailerUrl || "",
     videoUrl: req.body.videoUrl || "",
+    ...getPlaybackMetadata(req.body),
     isPremium: Boolean(req.body.isPremium),
     createdAt: new Date().toISOString()
   };
