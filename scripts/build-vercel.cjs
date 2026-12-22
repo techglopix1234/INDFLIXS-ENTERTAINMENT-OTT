@@ -17,6 +17,7 @@ const publicPaths = [
   "avtar",
   "uploads/indflixs-logo-video.mp4",
   "uploads/indflixs-logo-video-360p.mp4",
+  "uploads/indflixs-logo-portrait.mp4",
   "uploads/indflixs-intro-en.vtt",
 ];
 

@@ -38,6 +38,7 @@ let memberStateHydrating = false;
 const continueWatchingKey = "indflixsContinueWatching";
 const logoVideoUrl = "uploads/indflixs-logo-video.mp4";
 const logoVideoLowUrl = "uploads/indflixs-logo-video-360p.mp4";
+const logoVideoPortraitUrl = "uploads/indflixs-logo-portrait.mp4";
 const newLogoImageUrl = "indflixs-logo.png";
 const logoVideoTitle = {
   id: "title_spotlight",
@@ -82,8 +83,10 @@ function initializeSiteBackground() {
   if (!video) return;
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const portrait = window.matchMedia("(max-aspect-ratio: 3/2)");
   const connection = navigator.connection;
-  let source = logoVideoUrl;
+  const preferredSource = () => portrait.matches ? logoVideoPortraitUrl : logoVideoUrl;
+  let source = preferredSource();
   let loadingTimer;
   const canPlay = () => !motion.matches && !connection?.saveData && !document.hidden
     && !document.body.classList.contains("watch-open");
@@ -94,7 +97,7 @@ function initializeSiteBackground() {
   };
   const watchForSlowLoad = () => {
     clearTimeout(loadingTimer);
-    if (!canPlay() || source !== logoVideoUrl) return;
+    if (!canPlay() || source === logoVideoLowUrl) return;
     const position = video.currentTime;
     loadingTimer = setTimeout(() => {
       if (video.readyState < 3 || video.currentTime === position) trySmallerVideo();
@@ -107,6 +110,7 @@ function initializeSiteBackground() {
       return;
     }
 
+    video.classList.toggle("landscape-fallback", portrait.matches && source === logoVideoLowUrl);
     if (video.getAttribute("src") !== source) video.src = source;
     watchForSlowLoad();
     video.play().catch(() => {});
@@ -116,7 +120,7 @@ function initializeSiteBackground() {
   video.addEventListener("waiting", watchForSlowLoad);
   video.addEventListener("error", () => {
     clearTimeout(loadingTimer);
-    if (source === logoVideoUrl && canPlay()) trySmallerVideo();
+    if (source !== logoVideoLowUrl && canPlay()) trySmallerVideo();
     else {
       video.removeAttribute("src");
       video.load();
@@ -125,6 +129,10 @@ function initializeSiteBackground() {
   document.addEventListener("visibilitychange", syncPlayback);
   document.addEventListener("watchplayerclose", syncPlayback);
   motion.addEventListener("change", syncPlayback);
+  portrait.addEventListener("change", () => {
+    source = preferredSource();
+    syncPlayback();
+  });
   connection?.addEventListener("change", syncPlayback);
   syncPlayback();
 }
