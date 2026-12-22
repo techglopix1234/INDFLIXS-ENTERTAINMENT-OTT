@@ -596,14 +596,16 @@ function makeCard(item) {
   const watchLabel = isDemo ? "Watch Demo" : "Watch";
   const title = escapeHtmlAttr(safeTitle(item));
   const description = escapeHtmlAttr(getEpisodeLabel(item) || item.desc || "");
-  const duration = item.duration ? `<span class="duration-pill">${item.duration}</span>` : "";
-  const language = item.language ? `<span class="card-lang-pill">${item.language}</span>` : "";
+  const durationLabel = typeof item.duration === "number" ? formatPlayerTime(item.duration) : item.duration;
+  const duration = durationLabel ? `<span class="duration-pill">${escapeHtmlAttr(durationLabel)}</span>` : "";
+  const language = item.language ? `<span class="card-lang-pill">${escapeHtmlAttr(item.language)}</span>` : "";
   const previewSrc = isDemo ? "" : resolveVideoSrc(item.video);
   const preview = previewSrc
     ? `<video class="card-preview-video" data-src="${escapeHtmlAttr(previewSrc)}" preload="none" muted loop playsinline></video>`
     : "";
-  const meta = [item.year || "2026", isDemo ? "INDFLIXS Demo" : item.premium ? "Premium" : "Free", item.duration || item.download || "HD"]
+  const meta = [item.year || "2026", isDemo ? "INDFLIXS Demo" : item.premium ? "Premium" : "Free", durationLabel || item.download || "HD"]
     .filter(Boolean)
+    .map(escapeHtmlAttr)
     .join(" &bull; ");
   const watchlistItem = {
     catalogIndex: getCatalogIndex(item),
@@ -625,10 +627,14 @@ function makeCard(item) {
     download: item.download
   };
   const key = encodeURIComponent(JSON.stringify(watchlistItem)).replace(/'/g, "%27");
-  const watchlistKey = encodeURIComponent(JSON.stringify(watchlistItem)).replace(/'/g, "%27");
+  const listIdentity = encodeURIComponent(getWatchlistIdentity(watchlistItem));
   const inWatchlist = isWatchlistItemAdded(watchlistItem, database.watchlist);
   return `
-    <article class="poster-card poster-intro-card modern-video-card${logoCardClass}${demoClass}" data-category="${escapeHtmlAttr(item.rail || "")}" onmouseenter="previewCardVideo(this)" onmouseleave="stopCardVideo(this)" onclick="handlePosterCardClick(event, '${key}')" ondblclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)" title="${watchLabel}">
+    <article class="poster-card poster-intro-card modern-video-card${logoCardClass}${demoClass}" data-category="${escapeHtmlAttr(item.rail || "")}" onmouseenter="previewCardVideo(this)" onmouseleave="stopCardVideo(this)" onclick="handlePosterCardClick(event, '${key}')" ondblclick="event.stopPropagation(); if (!event.target.closest('button')) playTrailerRecordByKey('${key}', true)" title="${watchLabel}">
+      <button class="card-save" type="button" data-save-identity="${listIdentity}"
+        onclick="event.stopPropagation(); toggleWatchlistByKey('${key}')"
+        aria-label="Save ${title}${description ? ' · ' + description : ''} to My List" aria-pressed="${inWatchlist}"
+        title="${inWatchlist ? 'Remove from My List' : 'Add to My List'}">${inWatchlist ? '&#10003;' : '+'}</button>
       <span class="card-play-ring" aria-hidden="true"></span>
       <img class="poster-image" src="${escapeHtmlAttr(posterSrc)}" alt="" loading="lazy" decoding="async" fetchpriority="low">
       ${preview}
@@ -644,7 +650,6 @@ function makeCard(item) {
       <div class="card-hover-panel">
         <div class="card-hover-actions">
           <button class="card-watch-btn" type="button" onclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)"><span aria-hidden="true">&#9654;</span> ${watchLabel}</button>
-          <button class="card-add-btn ${inWatchlist ? "is-added" : ""}" type="button" onclick="event.stopPropagation(); toggleWatchlistByKey('${watchlistKey}')" aria-label="${inWatchlist ? "Remove from My List" : "Add to My List"}">${inWatchlist ? "&#10003;" : "+"}</button>
         </div>
         <h3>${title}</h3>
         <div class="card-hover-meta">${meta}</div>
@@ -714,7 +719,7 @@ function handlePosterCardClick(event, key) {
   playTrailerRecordByKey(key, true);
 }
 
-const POSTER_ROW_IDS = ["allVideosRow", "moviesRow", "webseriesRow", "popularPicksRow", "actionRow", "thrillerRow", "dramaRow", "romanceRow", "childrenRow", "biographyRow", "liveShowRow", "watchlistGrid", "watchedListGrid"];
+const POSTER_ROW_IDS = ["moviesRow", "webseriesRow", "popularPicksRow", "actionRow", "thrillerRow", "dramaRow", "romanceRow", "childrenRow", "biographyRow", "liveShowRow", "watchlistGrid", "watchedListGrid"];
 
 function getPosterRowParent(row) {
   if (!row) return null;
@@ -829,11 +834,112 @@ function renderDoubleBill() {
   });
 
 }
+function renderExplore() {
+  const form = document.getElementById("catalogueFilters");
+  const grid = document.getElementById("allVideosRow");
+  const query = normalizeSearchText(form.elements.query.value);
+  const terms = query ? query.split(" ") : [];
+  const items = getCatalogueTitles(form.elements.category.value).filter(item => {
+    if (!terms.length) return true;
+    const searchable = getSearchText(item);
+    return terms.every(term => searchable.includes(term));
+  });
+
+  if (form.elements.order.value !== "featured") {
+    const direction = form.elements.order.value === "title-desc" ? -1 : 1;
+    items.sort((a, b) => direction * (safeTitle(a).localeCompare(safeTitle(b))
+      || String(getEpisodeLabel(a) || a.desc || "").localeCompare(getEpisodeLabel(b) || b.desc || "", undefined, { numeric: true })));
+  }
+
+  setText("catalogueCount", items.length === 1 ? "1 video" : `${items.length} videos`);
+  grid.innerHTML = items.length ? items.map(makeCard).join("") : '<p class="collection-empty">No videos match these filters.</p>';
+  document.getElementById("catalogueReset").hidden = !form.elements.query.value
+    && form.elements.category.value === "all" && form.elements.order.value === "featured";
+}
+
+function wireExplore() {
+  const form = document.getElementById("catalogueFilters");
+  form.addEventListener("submit", event => event.preventDefault());
+  form.elements.query.addEventListener("input", renderExplore);
+  form.elements.category.addEventListener("change", renderExplore);
+  form.elements.order.addEventListener("change", renderExplore);
+  form.addEventListener("reset", event => {
+    event.preventDefault();
+    form.elements.query.value = "";
+    form.elements.category.value = "all";
+    form.elements.order.value = "featured";
+    renderExplore();
+    form.elements.query.focus({ preventScroll: true });
+  });
+}
+
+function recordBelongsToWatchlistViewer(record) {
+  if (getCurrentMemberEmail()) return recordBelongsToCurrentUser(record);
+  return record?.profileId === "guest" && !record.userEmail && !record.email && !record.ownerKey;
+}
+
+function getLibraryItems(mode, database) {
+  if (mode === "history") {
+    return [...(database.watchedVideos || [])]
+      .filter(recordBelongsToCurrentViewer)
+      .sort((first, second) => Date.parse(second.updatedAt || 0) - Date.parse(first.updatedAt || 0))
+      .slice(0, 16);
+  }
+  return (database.watchlist || []).filter(recordBelongsToWatchlistViewer);
+}
+
+function renderLibrary() {
+  const section = document.getElementById("myLibrary");
+  if (section.classList.contains("hidden")) return;
+
+  const mode = section.dataset.mode;
+  const database = getDatabase();
+  const items = getLibraryItems(mode, database)
+    .map(record => mode === "history" ? record : watchlistEntryToItem(record))
+    .filter(Boolean);
+  for (const tab of section.querySelectorAll("[data-library-mode]")) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.libraryMode === mode));
+  }
+  const grid = document.getElementById("libraryGrid");
+  const focusedSave = grid.contains(document.activeElement) && document.activeElement.matches("[data-save-identity]");
+  const activeIdentity = focusedSave ? document.activeElement.dataset.saveIdentity : null;
+  grid.innerHTML = items.length ? items.map(makeCard).join("") : (mode === "history"
+    ? '<p class="collection-empty">Videos you watch will appear here.</p>'
+    : '<p class="collection-empty">Use the + button on a video to save it here.</p>');
+  if (focusedSave) {
+    const replacement = [...grid.querySelectorAll("[data-save-identity]")]
+      .find(button => button.dataset.saveIdentity === activeIdentity);
+    (replacement || section.querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
+  }
+  setText("libraryCount", items.length === 1 ? "1 video" : `${items.length} videos`);
+}
+
+function openLibrary(mode = "saved", navigate = true) {
+  const section = document.getElementById("myLibrary");
+  section.dataset.mode = mode;
+  section.classList.remove("hidden");
+  renderLibrary();
+  if (!navigate) return;
+  closeSectionMenu();
+  scrollToRail("myLibrary");
+}
+
+function syncWatchlistButtons(database = getDatabase()) {
+  const saved = new Set((database.watchlist || []).filter(recordBelongsToWatchlistViewer)
+    .map(record => encodeURIComponent(getWatchlistIdentity(record))));
+  for (const button of document.querySelectorAll("[data-save-identity]")) {
+    const isSaved = saved.has(button.dataset.saveIdentity);
+    button.setAttribute("aria-pressed", String(isSaved));
+    button.title = isSaved ? "Remove from My List" : "Add to My List";
+    button.textContent = isSaved ? "✓" : "+";
+  }
+}
+
 function renderRows() {
   renderDoubleBill();
+  renderExplore();
 
   const rows = {
-    allVideosRow: getCatalogueTitles("all"),
     moviesRow: getCatalogueTitles("movies"),
     webseriesRow: getCatalogueTitles("series"),
     popularPicksRow: getCatalogueTitles("mixed").slice(0, 10),
@@ -907,7 +1013,7 @@ function mountPosterRowArrows() {
 }
 
 function normalizeSearchText(value) {
-  return String(value || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  return String(value || "").toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 function getSearchText(item) {
@@ -1379,7 +1485,7 @@ function getWatchlistIdentity(item) {
 
 function isWatchlistItemAdded(item, watchlist) {
   const identity = getWatchlistIdentity(item);
-  return (watchlist || []).filter(recordBelongsToCurrentUser).some(entry => {
+  return (watchlist || []).filter(recordBelongsToWatchlistViewer).some(entry => {
     if (typeof entry === "string") return false;
     return getWatchlistIdentity(entry) === identity;
   });
@@ -1392,15 +1498,12 @@ function addToWatchlist(titleOrItem, options = {}) {
   const database = getDatabase();
   if (isWatchlistItemAdded(item, database.watchlist)) {
     if (!options.silent) showToast(`${safeTitle(item)} is already in My List`);
-    renderRows();
-    renderWatchlist();
     return;
   }
   database.watchlist.push(createWatchlistEntry(item));
   saveDatabase(database);
   if (!options.silent) showToast(`${safeTitle(item)} added to My List`);
   if (currentVideo && safeTitle(currentVideo) === safeTitle(item)) renderVideoDetails(currentVideo);
-  renderRows();
   renderWatchlist();
 }
 
@@ -1414,14 +1517,13 @@ function removeFromWatchlist(item) {
   const title = safeTitle(item);
   const identity = getWatchlistIdentity(item);
   database.watchlist = database.watchlist.filter(entry => {
-    if (!recordBelongsToCurrentUser(entry)) return true;
+    if (!recordBelongsToWatchlistViewer(entry)) return true;
     if (typeof entry === "string") return entry !== title;
     return getWatchlistIdentity(entry) !== identity;
   });
   saveDatabase(database);
   showToast(`${title} removed from My List`);
   if (currentVideo && safeTitle(currentVideo) === title) renderVideoDetails(currentVideo);
-  renderRows();
   renderWatchlist();
 }
 
@@ -1433,7 +1535,7 @@ function toggleWatchlistByKey(key) {
   } catch {
     item = titles.find(entry => safeTitle(entry) === decoded) || { title: decoded };
   }
-  const title = safeTitle(item);
+  if (currentUser && requireProfileSelection("Choose a profile to save videos.")) return;
   if (isWatchlistItemAdded(item, getDatabase().watchlist)) {
     removeFromWatchlist(item);
     return;
@@ -1567,6 +1669,7 @@ function saveContinueWatching(force = false) {
   storageSet(continueWatchingKey, JSON.stringify(database.continueWatching));
   renderContinueWatching();
   renderWatchedList();
+  renderLibrary();
 }
 
 function getPlayerQualityOptions(item) {
@@ -2603,6 +2706,8 @@ function saveProfileEdit(event) {
 
 function renderWatchlist() {
   const database = getDatabase();
+  syncWatchlistButtons(database);
+  renderLibrary();
   const grid = document.getElementById("watchlistGrid");
   const count = document.getElementById("watchlistCount");
   const profileLabel = document.getElementById("myListProfileName");
@@ -2647,6 +2752,10 @@ function setMyListMode(enabled) {
 }
 
 function openMyList() {
+  if (!currentUser) {
+    openLibrary();
+    return;
+  }
   if (!hasActiveProfile()) {
     pendingPanelView = "myList";
     if (requireProfileSelection("Login first to open My List.")) return;
@@ -3639,6 +3748,8 @@ function scrollToRail(id, link) {
 }
 
 function revealCatalogSection(id) {
+  if (id === "myLibrary") document.getElementById(id).classList.remove("hidden");
+  else document.getElementById("myLibrary").classList.add("hidden");
   const section = document.getElementById(id);
   if (section?.classList.contains("hidden")) {
     const entry = INDFLIXS_SECTION_DATABASE.find(item => item.id === id);
@@ -3979,6 +4090,7 @@ function initializeApp() {
   wireSectionDropdown();
   updateLanguageButtonLabel();
   syncRailLabelsFromDatabase();
+  wireExplore();
   renderRows();
   initializeSiteBackground();
   initializeCatalogueMotion();
@@ -4001,6 +4113,14 @@ function initializeApp() {
 }
 
 function onGlobalShortcutKeyDown(event) {
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey
+    && !event.target.closest?.("input, textarea, select, [contenteditable]")
+    && !currentVideo && document.getElementById("loginModal").classList.contains("hidden")
+    && document.getElementById("profilePanel").classList.contains("hidden")) {
+    event.preventDefault();
+    openSearchBox(true);
+    return;
+  }
   if (event.key !== "Escape" && event.key !== "Esc") return;
   const loginOpen = document.getElementById("loginModal")?.classList.contains("hidden") === false;
   const profileOpen = document.getElementById("profilePanel")?.classList.contains("hidden") === false;

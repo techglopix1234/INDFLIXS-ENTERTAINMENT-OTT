@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore movies, series, short films, romance, and kids' entertainment on INDFLIXS Entertainment.">
-  <meta name="theme-color" content="#03050b">
+  <meta name="theme-color" content="#090d23">
   <link rel="canonical" href="https://www.indflixs.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="INDFLIXS Entertainment">
@@ -26,8 +26,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261215-ott-player-recovery">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261222-library">
 </head>
 <body class="has-site-background">
   <div class="site-background" aria-hidden="true">
@@ -65,7 +65,8 @@
           </span>
         </button>
         <div id="sectionMenu" class="section-menu" role="menu" aria-label="All sections">
-          <button type="button" onclick="openSectionFromMenu('all-videos')">All Videos</button>
+          <button type="button" onclick="openSectionFromMenu('all-videos')">Explore</button>
+          <button type="button" onclick="openLibrary('history')">Recently Watched</button>
           <button type="button" onclick="openSectionFromMenu('movies')">Movies</button>
           <button type="button" onclick="openSectionFromMenu('webseries')">Webseries</button>
           <button type="button" onclick="openSectionFromMenu('double-bill')">Double Bill</button>
@@ -84,7 +85,7 @@
       </div>
     </nav>
     <div class="nav-actions" aria-label="Quick actions">
-      <button class="nav-action search-action" type="button" aria-label="Search"><span class="action-icon search-action-icon" aria-hidden="true"></span><span class="action-label">Search</span></button>
+      <button class="nav-action search-action" type="button" aria-label="Search" aria-keyshortcuts="/"><span class="action-icon search-action-icon" aria-hidden="true"></span><span class="action-label">Search</span></button>
       <div class="language-dropdown" id="languageDropdown">
         <button class="nav-text-btn lang-action" type="button" id="languageTrigger" aria-haspopup="menu" aria-expanded="false" aria-controls="languageMenu" title="Hover to choose language">
           <span class="lang-btn-label">Language</span>
@@ -116,8 +117,8 @@
       <div class="hero-copy">
         <div class="hero-actions">
           <button class="primary-btn hero-watch-intro" type="button" onclick="playTrailer('INDFLIXS Logo Video', true)"><span aria-hidden="true">&#9654;</span> Watch Intro</button>
-          <button class="secondary-btn" type="button" onclick="scrollToRail('all-videos')">All Videos</button>
-          <button class="secondary-btn" type="button" onclick="openMyList()">My List</button>
+          <button class="secondary-btn" type="button" onclick="scrollToRail('all-videos')">Explore</button>
+          <button class="secondary-btn" type="button" onclick="openLibrary()">My List</button>
         </div>
       </div>
       <div class="hero-search">
@@ -138,11 +139,52 @@
       <div id="homeContinueGrid" class="watch-resume-row"></div>
     </section>
 
+    <section id="myLibrary" class="rail hidden" aria-labelledby="libraryHeading" data-mode="saved">
+      <div class="rail-heading">
+        <h2 id="libraryHeading">My Library</h2>
+        <span id="libraryCount" class="collection-count" role="status"></span>
+      </div>
+      <div class="library-switcher" role="group" aria-label="Library view">
+        <button type="button" data-library-mode="saved" aria-pressed="true" onclick="openLibrary('saved', false)">My List</button>
+        <button type="button" data-library-mode="history" aria-pressed="false" onclick="openLibrary('history', false)">Recently Watched</button>
+      </div>
+      <div id="libraryGrid" class="collection-grid"></div>
+    </section>
+
     <section id="all-videos" class="rail" aria-labelledby="allVideosHeading">
       <div class="rail-heading">
-        <h2 id="allVideosHeading">All Videos</h2>
+        <h2 id="allVideosHeading">Explore</h2>
+        <span id="catalogueCount" class="collection-count" role="status"></span>
       </div>
-      <div class="poster-row" id="allVideosRow"></div>
+      <form id="catalogueFilters" aria-label="Filter the video catalogue">
+        <label class="catalogue-query">Search the catalogue
+          <input type="search" name="query" placeholder="Title, genre or language" autocomplete="off">
+        </label>
+        <label>Category
+          <select name="category">
+            <option value="all">All categories</option>
+            <option value="movies">Movies</option>
+            <option value="series">Webseries</option>
+            <option value="shorts">Short Films</option>
+            <option value="action">Action</option>
+            <option value="thriller">Thriller</option>
+            <option value="drama">Drama</option>
+            <option value="romance">Romance</option>
+            <option value="kids">Children</option>
+            <option value="biography">Biography</option>
+            <option value="live">Live Shows</option>
+          </select>
+        </label>
+        <label>Sort
+          <select name="order">
+            <option value="featured">Featured</option>
+            <option value="title-asc">Title A–Z</option>
+            <option value="title-desc">Title Z–A</option>
+          </select>
+        </label>
+        <button id="catalogueReset" type="reset" hidden>Reset filters</button>
+      </form>
+      <div class="collection-grid" id="allVideosRow"></div>
     </section>
 
     <section id="double-bill" class="rail double-bill-rail" aria-labelledby="doubleBillTitle">
@@ -633,7 +675,7 @@
     </span>
   </footer>
 
-  <script src="script.js?v=20261215-ott-player-recovery"></script>
+  <script src="script.js?v=20261222-library"></script>
 </body>
 </html>
 
