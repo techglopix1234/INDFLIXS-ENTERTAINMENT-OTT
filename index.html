@@ -27,8 +27,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<<<<<<< HEAD
   <link rel="preload" as="image" href="cinema/horizon.jpg">
   <link rel="stylesheet" href="style.css?v=cinema-01">
+=======
+  <link rel="stylesheet" href="style.css?v=20261231-clean-cards">
+>>>>>>> 4b78c36091098c778a866e625233600ab2f31bc3
 </head>
 <body class="has-site-background">
   <div class="site-background" aria-hidden="true">
@@ -165,34 +169,6 @@
         <h2 id="allVideosHeading">Explore</h2>
         <span id="catalogueCount" class="collection-count" role="status"></span>
       </div>
-      <form id="catalogueFilters" aria-label="Filter the video catalogue">
-        <label class="catalogue-query">Search the catalogue
-          <input type="search" name="query" placeholder="Title, genre or language" autocomplete="off">
-        </label>
-        <label>Category
-          <select name="category">
-            <option value="all">All categories</option>
-            <option value="movies">Movies</option>
-            <option value="series">Webseries</option>
-            <option value="shorts">Short Films</option>
-            <option value="action">Action</option>
-            <option value="thriller">Thriller</option>
-            <option value="drama">Drama</option>
-            <option value="romance">Romance</option>
-            <option value="kids">Children</option>
-            <option value="biography">Biography</option>
-            <option value="live">Live Shows</option>
-          </select>
-        </label>
-        <label>Sort
-          <select name="order">
-            <option value="featured">Featured</option>
-            <option value="title-asc">Title A–Z</option>
-            <option value="title-desc">Title Z–A</option>
-          </select>
-        </label>
-        <button id="catalogueReset" type="reset" hidden>Reset filters</button>
-      </form>
       <div class="collection-grid" id="allVideosRow"></div>
     </section>
 
@@ -508,34 +484,33 @@
 
       <section id="footerPageSection" class="space-view footer-page-view hidden" aria-label="Footer page">
         <div class="footer-page-card">
-          <p class="space-pill">INDFLIXS</p>
+          <p id="footerPageBrand" class="space-pill">INDFLIXS</p>
           <h2 id="footerPageTitle">Audio Description</h2>
           <p id="footerPageCopy">Audio Description provides spoken narration of important visual details to make movies and shows more accessible.</p>
           <article id="aboutUsContent" class="about-us-content hidden">
-            <h3>About INDFLIXS Entertainment</h3>
-            <p class="about-us-tagline">Inspired by India. Driven by Stories. Built for the Future.</p>
-            <p>INDFLIXS Entertainment is a new-generation digital entertainment platform with a vision to establish a distinctive presence in the evolving world of streaming and cinematic storytelling.</p>
-            <p>Rooted in India's rich cultural heritage and inspired by the limitless possibilities of global entertainment, INDFLIXS seeks to bring together exceptional stories, emerging talent, creative innovation and modern streaming technology.</p>
-            <p>Our vision extends beyond delivering content. We aspire to build an entertainment ecosystem where creativity is celebrated, diverse voices are recognised and audiences discover stories that entertain, inspire and connect.</p>
-            <p>From compelling cinema and engaging web series to regional storytelling and short-form entertainment, INDFLIXS embraces the diversity of human experiences across languages, genres and generations.</p>
-            <h3>Our Purpose</h3>
-            <p>To create a meaningful connection between storytellers and audiences by providing a digital destination that celebrates imagination, originality and entertainment excellence.</p>
-            <h3>Our Vision</h3>
-            <p>To establish INDFLIXS Entertainment as a trusted and globally recognised entertainment brand, representing the richness of Indian creativity while embracing international storytelling standards.</p>
-            <h3>Our Mission</h3>
-            <p>To champion creative talent, encourage diverse storytelling and develop an accessible, immersive and evolving digital entertainment experience.</p>
-            <h3>Our Core Values</h3>
-            <ul>
-              <li><strong>Creativity</strong> — Celebrating originality, imagination and powerful storytelling.</li>
-              <li><strong>Innovation</strong> — Embracing technology to enhance the entertainment experience.</li>
-              <li><strong>Diversity</strong> — Recognising stories across languages, cultures and perspectives.</li>
-              <li><strong>Excellence</strong> — Striving for high standards in content and digital experiences.</li>
-              <li><strong>Audience First</strong> — Keeping viewers at the heart of our entertainment journey.</li>
-            </ul>
-            <h3>The Future of INDFLIXS</h3>
-            <p>As the entertainment industry continues to evolve, INDFLIXS remains focused on developing new possibilities for storytelling, supporting creative expression and building meaningful connections with audiences.</p>
-            <p>We believe the future of entertainment belongs to platforms that bring together exceptional content, innovative technology and the universal power of stories.</p>
-            <p class="about-us-tagline"><strong>INDFLIXS Entertainment — Beyond Entertainment. Beyond Boundaries.</strong></p>
+            <h3>A New Dimension of Digital Entertainment</h3>
+            <p>INDFLIXS Entertainment is a new-generation digital entertainment platform envisioned to transform the relationship between stories, creativity and audiences.</p>
+            <p>Inspired by India's extraordinary cultural and cinematic heritage, INDFLIXS is building a contemporary entertainment destination that embraces diverse perspectives, distinctive narratives and the evolving aspirations of modern viewers.</p>
+            <p>Our ambition extends beyond conventional streaming. We seek to create an entertainment ecosystem where imagination meets opportunity, creativity finds recognition and audiences experience the universal power of storytelling.</p>
+            <h3 class="about-us-section-title">The World of INDFLIXS</h3>
+            <h4>Entertainment Without Limits</h4>
+            <p>INDFLIXS envisions a dynamic world of entertainment encompassing movies, web series, short films, regional cinema and diverse creative formats. Our content philosophy reflects the richness of different cultures, languages, emotions and human experiences.</p>
+            <h4>Experience Beyond the Screen</h4>
+            <p>We believe entertainment is more than something people watch. It is an experience that inspires, influences and connects individuals. INDFLIXS aspires to make every entertainment journey engaging, memorable and meaningful.</p>
+            <h4>Celebrating India's Creative Identity</h4>
+            <p>India represents an extraordinary fusion of languages, traditions, artistic expression and cinematic excellence. INDFLIXS is committed to celebrating this diversity and creating opportunities for Indian stories to connect with audiences beyond geographical boundaries.</p>
+            <h4>A Home for Creative Voices</h4>
+            <p>We recognise the importance of filmmakers, artists, writers, independent creators and emerging talent in shaping the future of entertainment. INDFLIXS aspires to create opportunities where originality is encouraged, artistic expression is valued and new perspectives find their audience.</p>
+            <h4>Designed for a New Generation</h4>
+            <p>As audience preferences evolve, INDFLIXS seeks to embrace contemporary entertainment experiences through thoughtful design, modern innovation and a deeper understanding of viewer expectations.</p>
+            <h4>Connecting Cultures Through Cinema</h4>
+            <p>Great stories have the ability to cross borders and bring people together. INDFLIXS believes in the power of cinema to connect generations, celebrate cultural identities and establish meaningful relationships between audiences and storytellers.</p>
+            <h3 class="about-us-section-title">Our Founders</h3>
+            <div class="about-us-founders">
+              <div><h4>Vancey L.A</h4><p>Founder, INDFLIXS Entertainment</p></div>
+              <div><h4>Anita</h4><p>Founder, INDFLIXS Entertainment</p></div>
+            </div>
+            <p>The founding philosophy of INDFLIXS Entertainment is driven by a shared ambition to establish a distinctive entertainment brand that brings together cinematic creativity, cultural diversity and digital innovation.</p>
           </article>
         </div>
       </section>
@@ -711,7 +686,11 @@
     </span>
   </footer>
 
+<<<<<<< HEAD
   <script src="script.js?v=cinema-01"></script>
+=======
+  <script src="script.js?v=20261231-clean-cards"></script>
+>>>>>>> 4b78c36091098c778a866e625233600ab2f31bc3
 </body>
 </html>
 

@@ -14520,32 +14520,12 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
   flex: 0 0 auto;
 }
 
-#catalogueFilters,
 .library-switcher {
   max-width: 1500px;
   margin: 15px auto 20px;
 }
 
-#catalogueFilters {
-  display: grid;
-  grid-template-columns: minmax(150px, 1.6fr) repeat(2, minmax(115px, .8fr)) auto;
-  align-items: end;
-  gap: 10px;
-}
-
-#catalogueFilters label {
-  display: grid;
-  min-width: 0;
-  gap: 5px;
-  color: #e3ded4;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-#catalogueFilters input,
-#catalogueFilters select,
-.library-switcher button,
-#catalogueReset {
+.library-switcher button {
   border: 1px solid var(--collection-line) !important;
   border-radius: 11px !important;
   background: var(--collection-surface) !important;
@@ -14555,23 +14535,9 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
   font-size: 14px !important;
 }
 
-#catalogueFilters input,
-#catalogueFilters select {
-  width: 100%;
-}
-
-#catalogueFilters input::placeholder {
-  color: #aaa59b;
-}
-
-#catalogueReset,
 .library-switcher button {
   cursor: pointer;
   font-weight: 750 !important;
-}
-
-#catalogueReset[hidden] {
-  display: none !important;
 }
 
 .library-switcher {
@@ -14586,7 +14552,7 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
   color: #1a140a !important;
 }
 
-:is(.library-switcher button, #catalogueReset):hover {
+.library-switcher button:hover {
   border-color: #f4cb70 !important;
 }
 
@@ -14651,20 +14617,12 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
   color: #13291f !important;
 }
 
-:is(#catalogueFilters input, #catalogueFilters select, #catalogueReset, .library-switcher button, .poster-card .card-save):focus-visible {
+:is(.library-switcher button, .poster-card .card-save):focus-visible {
   outline: 2px solid #f4cb70;
   outline-offset: 3px;
 }
 
 @media (max-width: 630px) {
-  #catalogueFilters {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  #catalogueFilters .catalogue-query {
-    grid-column: 1 / -1;
-  }
-
   #home .collection-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -14743,6 +14701,7 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
   color: var(--gold) !important;
 }
 
+<<<<<<< HEAD
 /* Cinema home: keep the moving gold ident on the same stage as the artwork. */
 :root {
   --bg: #09080f;
@@ -14965,4 +14924,83 @@ body #sideNav .nav-actions .buy-plans-action,
   #home .genre-strip { display: none; }
   #home > header.hero.full-screen-intro .hero-copy { top: auto !important; bottom: 5% !important; }
   .site-background #siteBackgroundVideo { top: 51%; width: min(52vw, 76dvh); }
+=======
+#aboutUsContent h4 {
+  margin: 20px 0 6px;
+  color: var(--text);
+  font-size: clamp(17px, 2vw, 21px);
+}
+
+#aboutUsContent .about-us-section-title {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+#aboutUsContent .about-us-founders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  margin: 14px 0 20px;
+}
+
+#aboutUsContent .about-us-founders > div {
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-soft);
+}
+
+#aboutUsContent .about-us-founders h4,
+#aboutUsContent .about-us-founders p {
+  margin: 0;
+}
+
+#footerPageSection:has(#aboutUsContent:not(.hidden)) #footerPageTitle {
+  color: var(--gold) !important;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+#aboutUsContent h3 {
+  color: var(--gold) !important;
+  font-weight: 800;
+}
+
+#aboutUsContent h4 {
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  background: rgba(244, 203, 112, 0.09);
+  color: #ffe1a1 !important;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#aboutUsContent .about-us-founders h4 {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.poster-card .card-open-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: inherit;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.poster-card .card-open-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+>>>>>>> 4b78c36091098c778a866e625233600ab2f31bc3
 }
