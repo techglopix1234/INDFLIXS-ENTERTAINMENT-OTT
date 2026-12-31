@@ -1,4 +1,4 @@
-const { cpSync, mkdirSync, rmSync } = require("node:fs");
+const { cpSync, mkdirSync, readFileSync, rmSync } = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
@@ -21,6 +21,13 @@ const publicPaths = [
   "uploads/indflixs-logo-portrait.mp4",
   "uploads/indflixs-intro-en.vtt",
 ];
+
+for (const file of ["index.html", "style.css", "script.js"]) {
+  const source = readFileSync(path.join(root, file), "utf8");
+  if (/^(?:<{7}|={7}|>{7}|\|{7})(?:\s|$)/m.test(source)) {
+    throw new Error("Unresolved Git merge conflict in " + file);
+  }
+}
 
 rmSync(output, { recursive: true, force: true });
 

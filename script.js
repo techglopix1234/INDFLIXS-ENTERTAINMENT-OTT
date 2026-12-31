@@ -843,37 +843,7 @@ function renderExplore() {
   const grid = document.getElementById("allVideosRow");
   const items = getCatalogueTitles("all");
   setText("catalogueCount", items.length === 1 ? "1 video" : `${items.length} videos`);
-<<<<<<< HEAD
-  grid.innerHTML = items.length ? items.map(makeCard).join("") : '<p class="collection-empty">No videos match these filters.</p>';
-  document.getElementById("catalogueReset").hidden = !form.elements.query.value
-    && form.elements.category.value === "all" && form.elements.order.value === "featured";
-}
-
-function exploreGenre(category) {
-  const form = document.getElementById("catalogueFilters");
-  form.elements.query.value = "";
-  form.elements.category.value = category;
-  renderExplore();
-  scrollToRail("all-videos");
-}
-
-function wireExplore() {
-  const form = document.getElementById("catalogueFilters");
-  form.addEventListener("submit", event => event.preventDefault());
-  form.elements.query.addEventListener("input", renderExplore);
-  form.elements.category.addEventListener("change", renderExplore);
-  form.elements.order.addEventListener("change", renderExplore);
-  form.addEventListener("reset", event => {
-    event.preventDefault();
-    form.elements.query.value = "";
-    form.elements.category.value = "all";
-    form.elements.order.value = "featured";
-    renderExplore();
-    form.elements.query.focus({ preventScroll: true });
-  });
-=======
   grid.innerHTML = items.length ? items.map(makeCard).join("") : '<p class="collection-empty">No videos available.</p>';
->>>>>>> 4b78c36091098c778a866e625233600ab2f31bc3
 }
 
 function recordBelongsToWatchlistViewer(record) {

@@ -14701,7 +14701,6 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
   color: var(--gold) !important;
 }
 
-<<<<<<< HEAD
 /* Cinema home: keep the moving gold ident on the same stage as the artwork. */
 :root {
   --bg: #09080f;
@@ -14924,7 +14923,8 @@ body #sideNav .nav-actions .buy-plans-action,
   #home .genre-strip { display: none; }
   #home > header.hero.full-screen-intro .hero-copy { top: auto !important; bottom: 5% !important; }
   .site-background #siteBackgroundVideo { top: 51%; width: min(52vw, 76dvh); }
-=======
+}
+
 #aboutUsContent h4 {
   margin: 20px 0 6px;
   color: var(--text);
@@ -15002,5 +15002,4 @@ body #sideNav .nav-actions .buy-plans-action,
 .poster-card .card-open-btn:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: -3px;
->>>>>>> 4b78c36091098c778a866e625233600ab2f31bc3
 }
