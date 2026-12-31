@@ -2677,6 +2677,7 @@ function openFooterPage(title) {
   setProfileEditMode(false);
   setText("footerPageTitle", title === "About Us" ? "About INDFLIXS Entertainment" : title);
   setText("footerPageCopy", getFooterPageCopy(title));
+  document.getElementById("footerPageBrand")?.classList.toggle("hidden", title === "About Us");
   document.getElementById("footerPageCopy")?.classList.toggle("hidden", title === "About Us");
   document.getElementById("aboutUsContent")?.classList.toggle("hidden", title !== "About Us");
   document.getElementById("footerPageSection")?.classList.remove("hidden");

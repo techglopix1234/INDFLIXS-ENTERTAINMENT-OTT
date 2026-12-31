@@ -14773,3 +14773,32 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
 #aboutUsContent .about-us-founders p {
   margin: 0;
 }
+
+#footerPageSection:has(#aboutUsContent:not(.hidden)) #footerPageTitle {
+  color: var(--gold) !important;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+#aboutUsContent h3 {
+  color: var(--gold) !important;
+  font-weight: 800;
+}
+
+#aboutUsContent h4 {
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  background: rgba(244, 203, 112, 0.09);
+  color: #ffe1a1 !important;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#aboutUsContent .about-us-founders h4 {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
