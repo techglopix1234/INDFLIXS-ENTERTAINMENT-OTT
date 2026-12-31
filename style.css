@@ -14697,3 +14697,48 @@ body *:not(.fa):not(.fas):not(.far):not(.fab) {
   from { opacity: .55; translate: 0 10px; }
   to { opacity: 1; translate: 0; }
 }
+
+#footerPageSection:has(.about-us-content:not(.hidden)) {
+  align-content: start;
+}
+
+#footerPageSection .footer-page-card:has(.about-us-content:not(.hidden)) {
+  width: min(100%, 900px);
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 40px);
+}
+
+#aboutUsContent {
+  margin-top: 24px;
+}
+
+#aboutUsContent h3 {
+  margin: 26px 0 8px;
+  color: var(--gold);
+  font-size: clamp(20px, 2.4vw, 28px);
+}
+
+#aboutUsContent p:not(.space-pill),
+#aboutUsContent li {
+  color: var(--text) !important;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+#aboutUsContent p:not(.space-pill) {
+  margin: 10px 0;
+}
+
+#aboutUsContent ul {
+  padding-left: 24px;
+}
+
+#aboutUsContent li {
+  margin: 6px 0;
+}
+
+#aboutUsContent strong,
+#aboutUsContent .about-us-tagline {
+  color: var(--gold) !important;
+}

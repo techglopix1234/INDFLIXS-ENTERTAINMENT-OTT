@@ -2677,8 +2677,11 @@ function openFooterPage(title) {
   setProfileEditMode(false);
   setText("footerPageTitle", title);
   setText("footerPageCopy", getFooterPageCopy(title));
-  document.getElementById("footerLeadershipBlock")?.classList.toggle("hidden", title !== "About Us");
+  document.getElementById("footerPageCopy")?.classList.toggle("hidden", title === "About Us");
+  document.getElementById("aboutUsContent")?.classList.toggle("hidden", title !== "About Us");
   document.getElementById("footerPageSection")?.classList.remove("hidden");
+  const card = document.querySelector("#profilePanel .side-card");
+  if (card) card.scrollTop = 0;
   rememberProfileStep("footer");
 }
 
