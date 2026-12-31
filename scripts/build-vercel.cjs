@@ -13,6 +13,7 @@ const publicPaths = [
   "indflixs-logo.png",
   "indflixs-logo.jpg",
   "settings-icon.png",
+  "cinema",
   "flags",
   "avtar",
   "uploads/indflixs-logo-video.mp4",

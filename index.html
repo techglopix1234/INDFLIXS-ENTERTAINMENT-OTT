@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore movies, series, short films, romance, and kids' entertainment on INDFLIXS Entertainment.">
-  <meta name="theme-color" content="#0b0b0d">
+  <meta name="theme-color" content="#09080f">
   <link rel="canonical" href="https://www.indflixs.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="INDFLIXS Entertainment">
@@ -27,7 +27,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261231-about-us">
+  <link rel="preload" as="image" href="cinema/horizon.jpg">
+  <link rel="stylesheet" href="style.css?v=cinema-01">
 </head>
 <body class="has-site-background">
   <div class="site-background" aria-hidden="true">
@@ -117,10 +118,18 @@
       <div class="hero-copy">
         <div class="hero-actions">
           <button class="primary-btn hero-watch-intro" type="button" onclick="playTrailer('INDFLIXS Logo Video', true)"><span aria-hidden="true">&#9654;</span> Watch Intro</button>
-          <button class="secondary-btn" type="button" onclick="scrollToRail('all-videos')">Explore</button>
-          <button class="secondary-btn" type="button" onclick="openLibrary()">My List</button>
+          <button class="secondary-btn" type="button" onclick="scrollToRail('all-videos')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>Explore</button>
+          <button class="secondary-btn" type="button" onclick="openLibrary()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>My List</button>
         </div>
       </div>
+      <nav class="genre-strip" aria-label="Explore categories">
+        <button type="button" onclick="exploreGenre('action')"><img src="cinema/action.jpg" alt=""><span>Action</span></button>
+        <button type="button" onclick="exploreGenre('series')"><img src="cinema/series.jpg" alt=""><span>Webseries</span></button>
+        <button type="button" onclick="exploreGenre('romance')"><img src="cinema/romance.jpg" alt=""><span>Romance</span></button>
+        <button type="button" onclick="exploreGenre('kids')"><img src="cinema/kids.jpg" alt=""><span>Children</span></button>
+        <button type="button" onclick="exploreGenre('thriller')"><img src="cinema/thriller.jpg" alt=""><span>Thriller</span></button>
+        <button type="button" onclick="exploreGenre('live')"><img src="cinema/live.jpg" alt=""><span>Live Shows</span></button>
+      </nav>
       <div class="hero-search">
         <div class="search-box-shell">
           <input id="searchInput" type="search" placeholder="Search title, genre, actor..." autocomplete="off">
@@ -702,7 +711,7 @@
     </span>
   </footer>
 
-  <script src="script.js?v=20261231-about-us"></script>
+  <script src="script.js?v=cinema-01"></script>
 </body>
 </html>
 

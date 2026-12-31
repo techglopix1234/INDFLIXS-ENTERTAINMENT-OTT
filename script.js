@@ -266,7 +266,7 @@ const upcomingVideos = [
 ].map(section => ({
   ...section,
   title: "INDFLIXS UPCOMING",
-  img: newLogoImageUrl,
+  img: `cinema/${section.rail}.jpg`,
   video: logoVideoUrl,
   duration: logoVideoTitle.duration,
   premium: false
@@ -863,6 +863,14 @@ function renderExplore() {
   grid.innerHTML = items.length ? items.map(makeCard).join("") : '<p class="collection-empty">No videos match these filters.</p>';
   document.getElementById("catalogueReset").hidden = !form.elements.query.value
     && form.elements.category.value === "all" && form.elements.order.value === "featured";
+}
+
+function exploreGenre(category) {
+  const form = document.getElementById("catalogueFilters");
+  form.elements.query.value = "";
+  form.elements.category.value = category;
+  renderExplore();
+  scrollToRail("all-videos");
 }
 
 function wireExplore() {
