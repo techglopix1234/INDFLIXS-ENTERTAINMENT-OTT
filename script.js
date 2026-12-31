@@ -601,7 +601,6 @@ function makeCard(item) {
   const logoCardClass = posterSrc === newLogoImageUrl ? " logo-poster-card" : "";
   const isDemo = isCatalogueDemo(item);
   const demoClass = isDemo ? " demo-poster-card" : "";
-  const watchLabel = isDemo ? "Watch Demo" : "Watch";
   const title = escapeHtmlAttr(safeTitle(item));
   const description = escapeHtmlAttr(getEpisodeLabel(item) || item.desc || "");
   const durationLabel = typeof item.duration === "number" ? formatPlayerTime(item.duration) : item.duration;
@@ -638,7 +637,8 @@ function makeCard(item) {
   const listIdentity = encodeURIComponent(getWatchlistIdentity(watchlistItem));
   const inWatchlist = isWatchlistItemAdded(watchlistItem, database.watchlist);
   return `
-    <article class="poster-card poster-intro-card modern-video-card${logoCardClass}${demoClass}" data-category="${escapeHtmlAttr(item.rail || "")}" onmouseenter="previewCardVideo(this)" onmouseleave="stopCardVideo(this)" onclick="handlePosterCardClick(event, '${key}')" ondblclick="event.stopPropagation(); if (!event.target.closest('button')) playTrailerRecordByKey('${key}', true)" title="${watchLabel}">
+    <article class="poster-card poster-intro-card modern-video-card${logoCardClass}${demoClass}" data-category="${escapeHtmlAttr(item.rail || "")}" onmouseenter="previewCardVideo(this)" onmouseleave="stopCardVideo(this)" onclick="handlePosterCardClick(event, '${key}')" ondblclick="event.stopPropagation(); if (!event.target.closest('button')) playTrailerRecordByKey('${key}', true)">
+      <button class="card-open-btn" type="button" aria-label="Play ${title}" onclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)"></button>
       <button class="card-save" type="button" data-save-identity="${listIdentity}"
         onclick="event.stopPropagation(); toggleWatchlistByKey('${key}')"
         aria-label="Save ${title}${description ? ' · ' + description : ''} to My List" aria-pressed="${inWatchlist}"
@@ -656,9 +656,6 @@ function makeCard(item) {
         <p>${description}</p>
       </div>
       <div class="card-hover-panel">
-        <div class="card-hover-actions">
-          <button class="card-watch-btn" type="button" onclick="event.stopPropagation(); playTrailerRecordByKey('${key}', true)"><span aria-hidden="true">&#9654;</span> ${watchLabel}</button>
-        </div>
         <h3>${title}</h3>
         <div class="card-hover-meta">${meta}</div>
         <p>${description}</p>
@@ -843,42 +840,10 @@ function renderDoubleBill() {
 
 }
 function renderExplore() {
-  const form = document.getElementById("catalogueFilters");
   const grid = document.getElementById("allVideosRow");
-  const query = normalizeSearchText(form.elements.query.value);
-  const terms = query ? query.split(" ") : [];
-  const items = getCatalogueTitles(form.elements.category.value).filter(item => {
-    if (!terms.length) return true;
-    const searchable = getSearchText(item);
-    return terms.every(term => searchable.includes(term));
-  });
-
-  if (form.elements.order.value !== "featured") {
-    const direction = form.elements.order.value === "title-desc" ? -1 : 1;
-    items.sort((a, b) => direction * (safeTitle(a).localeCompare(safeTitle(b))
-      || String(getEpisodeLabel(a) || a.desc || "").localeCompare(getEpisodeLabel(b) || b.desc || "", undefined, { numeric: true })));
-  }
-
+  const items = getCatalogueTitles("all");
   setText("catalogueCount", items.length === 1 ? "1 video" : `${items.length} videos`);
-  grid.innerHTML = items.length ? items.map(makeCard).join("") : '<p class="collection-empty">No videos match these filters.</p>';
-  document.getElementById("catalogueReset").hidden = !form.elements.query.value
-    && form.elements.category.value === "all" && form.elements.order.value === "featured";
-}
-
-function wireExplore() {
-  const form = document.getElementById("catalogueFilters");
-  form.addEventListener("submit", event => event.preventDefault());
-  form.elements.query.addEventListener("input", renderExplore);
-  form.elements.category.addEventListener("change", renderExplore);
-  form.elements.order.addEventListener("change", renderExplore);
-  form.addEventListener("reset", event => {
-    event.preventDefault();
-    form.elements.query.value = "";
-    form.elements.category.value = "all";
-    form.elements.order.value = "featured";
-    renderExplore();
-    form.elements.query.focus({ preventScroll: true });
-  });
+  grid.innerHTML = items.length ? items.map(makeCard).join("") : '<p class="collection-empty">No videos available.</p>';
 }
 
 function recordBelongsToWatchlistViewer(record) {
@@ -4102,7 +4067,6 @@ function initializeApp() {
   wireSectionDropdown();
   updateLanguageButtonLabel();
   syncRailLabelsFromDatabase();
-  wireExplore();
   renderRows();
   initializeSiteBackground();
   initializeCatalogueMotion();
