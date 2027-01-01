@@ -35,6 +35,19 @@ let watchReturnFocus = null;
 let lastContinueSaveAt = 0;
 let memberStateSyncTimer = null;
 let memberStateHydrating = false;
+const isLibraryPage = document.documentElement.classList.contains("library-route");
+
+function homePageUrl(section = "", params = {}) {
+  const url = new URL(location.href);
+  url.search = "";
+  url.hash = section && section !== "home" ? section : "";
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  return url;
+}
+
+function libraryModeFromUrl() {
+  return new URLSearchParams(location.search).get("mode") === "history" ? "history" : "saved";
+}
 const continueWatchingKey = "indflixsContinueWatching";
 const logoVideoUrl = "uploads/indflixs-logo-video.mp4";
 const logoVideoLowUrl = "uploads/indflixs-logo-video-360p.mp4";
@@ -866,6 +879,14 @@ function renderLibrary() {
   if (section.classList.contains("hidden")) return;
 
   const mode = section.dataset.mode;
+  if (isLibraryPage) {
+    setText("libraryHeading", mode === "history" ? "Recently Watched" : "My List");
+    const description = section.querySelector(".library-description");
+    if (description) description.textContent = mode === "history"
+      ? "Pick up where you left off and revisit your viewing history."
+      : "Your saved titles, all in one place.";
+    document.title = (mode === "history" ? "Recently Watched" : "My List") + " | INDFLIXS";
+  }
   const database = getDatabase();
   const items = getLibraryItems(mode, database)
     .map(record => mode === "history" ? record : watchlistEntryToItem(record))
@@ -888,13 +909,24 @@ function renderLibrary() {
 }
 
 function openLibrary(mode = "saved", navigate = true) {
+  mode = mode === "history" ? "history" : "saved";
+  if (!isLibraryPage) {
+    const url = homePageUrl();
+    url.searchParams.set("view", "library");
+    url.searchParams.set("mode", mode);
+    location.assign(url.href);
+    return;
+  }
   const section = document.getElementById("myLibrary");
+  if (navigate && section.dataset.mode !== mode) {
+    const url = new URL(location.href);
+    url.searchParams.set("mode", mode);
+    history.pushState({ indflixsLibraryMode: mode }, "", url.href);
+  }
   section.dataset.mode = mode;
   section.classList.remove("hidden");
   renderLibrary();
-  if (!navigate) return;
   closeSectionMenu();
-  scrollToRail("myLibrary");
 }
 
 function syncWatchlistButtons(database = getDatabase()) {
@@ -1085,6 +1117,10 @@ function applySearchSuggestion(value) {
 }
 
 function openSearchBox(focusInput = true, trigger = document.querySelector(".search-action")) {
+  if (isLibraryPage) {
+    location.assign(homePageUrl("", { search: "1" }).href);
+    return;
+  }
   closeSectionMenu();
   closeLanguageMenuNow();
   const input = document.getElementById("searchInput");
@@ -1307,6 +1343,10 @@ function getCatalogueTitles(type) {
 }
 
 function filterBy(type) {
+  if (isLibraryPage) {
+    location.assign(homePageUrl("", { browse: type }).href);
+    return;
+  }
   closeProfile();
   closeLanguageMenuNow();
   closeLogin();
@@ -2729,29 +2769,12 @@ function setMyListMode(enabled) {
 }
 
 function openMyList() {
-  if (!currentUser) {
-    openLibrary();
-    return;
-  }
-  if (!hasActiveProfile()) {
+  if (currentUser && !hasActiveProfile()) {
     pendingPanelView = "myList";
     if (requireProfileSelection("Login first to open My List.")) return;
-  } else {
-    pendingPanelView = null;
   }
-
-  document.getElementById("profilePanel")?.classList.remove("hidden");
-  document.body.classList.add("profile-open");
-  hideSpaceSections();
-  setMyListMode(true);
-  renderWatchlist();
-  renderWatchedList();
-  profileViewStack = ["myList"];
-  try {
-    history.pushState({ indflixsProfileView: "myList" }, "", location.href);
-  } catch {
-    // Browser history may be unavailable in some local preview modes.
-  }
+  pendingPanelView = null;
+  openLibrary();
 }
 
 function makeResumeCard(record) {
@@ -3711,6 +3734,10 @@ function goBackPage() {
   scrollHome();
 }
 function scrollHome() {
+  if (isLibraryPage) {
+    location.assign(homePageUrl().href);
+    return;
+  }
   closeProfile();
   revealCatalogSection("home");
   setActiveNav("home");
@@ -3718,6 +3745,10 @@ function scrollHome() {
 }
 
 function scrollToRail(id, link) {
+  if (isLibraryPage) {
+    location.assign(homePageUrl(id).href);
+    return;
+  }
   closeProfile();
   setActiveNav(id, link);
   revealCatalogSection(id);
@@ -3826,6 +3857,10 @@ function setLanguage(language) {
 }
 
 function showLanguageTitles(language) {
+  if (isLibraryPage) {
+    location.assign(homePageUrl("", { language }).href);
+    return;
+  }
   closeProfile();
   closeLogin();
   closePlayer();
@@ -3978,6 +4013,10 @@ window.addEventListener("popstate", event => {
     closeProfile();
     return;
   }
+  if (isLibraryPage) {
+    openLibrary(libraryModeFromUrl(), false);
+    return;
+  }
 
   const section = event.state?.indflixsSection || "home";
   const target = document.getElementById(section);
@@ -4015,6 +4054,11 @@ function getScrollBehavior() {
 function initializeApp() {
   if (appInitialized) return;
   appInitialized = true;
+  if (isLibraryPage) {
+    const section = document.getElementById("myLibrary");
+    section.dataset.mode = libraryModeFromUrl();
+    section.classList.remove("hidden");
+  }
   markMobileRuntime();
   const storedAvatar = storageGet("indflixsAvatar");
   selectedAvatar = avatars.some(avatar => avatar.name === storedAvatar)
@@ -4068,6 +4112,7 @@ function initializeApp() {
   updateLanguageButtonLabel();
   syncRailLabelsFromDatabase();
   renderRows();
+  if (isLibraryPage) openLibrary(libraryModeFromUrl(), false);
   initializeSiteBackground();
   initializeCatalogueMotion();
   window.addEventListener("resize", () => {
@@ -4086,6 +4131,23 @@ function initializeApp() {
   updateProfile();
   wirePlayerControls();
   document.addEventListener("keydown", onGlobalShortcutKeyDown);
+  if (!isLibraryPage) {
+    const url = new URL(location.href);
+    const search = url.searchParams.get("search");
+    const browse = url.searchParams.get("browse");
+    const language = url.searchParams.get("language");
+    if (search || browse || language) {
+      for (const key of ["search", "browse", "language"]) url.searchParams.delete(key);
+      history.replaceState(history.state, "", url.href);
+      requestAnimationFrame(() => {
+        if (search) openSearchBox(true);
+        else if (browse) filterBy(browse);
+        else if (language) showLanguageTitles(language);
+      });
+    } else if (url.hash) {
+      requestAnimationFrame(() => document.getElementById(url.hash.slice(1))?.scrollIntoView({ block: "start" }));
+    }
+  }
 }
 
 function onGlobalShortcutKeyDown(event) {

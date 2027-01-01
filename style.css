@@ -15003,3 +15003,100 @@ body #sideNav .nav-actions .buy-plans-action,
   outline: 2px solid var(--gold);
   outline-offset: -3px;
 }
+
+/* Dedicated library page */
+html.library-route #home > :not(#myLibrary) {
+  display: none !important;
+}
+
+html.library-route #home {
+  display: block !important;
+  min-height: 100dvh;
+  padding: var(--top-nav-height, 90px) 0 0 !important;
+  margin: 0 !important;
+  background: #0c0a13 !important;
+}
+
+html.library-route #myLibrary:not(.hidden) {
+  display: block !important;
+  min-height: calc(100dvh - var(--top-nav-height, 90px));
+  padding: clamp(24px, 5vw, 76px) clamp(16px, 5vw, 80px) !important;
+  background:
+    radial-gradient(ellipse at 85% 0%, #6b3e8b55, transparent 48%),
+    radial-gradient(ellipse at 5% 15%, #a56d292c, transparent 42%),
+    linear-gradient(165deg, #1b1427, #0c0a13 65%) !important;
+}
+
+html.library-route #myLibrary > * {
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+html.library-route .library-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 1px solid #d1a7ff55;
+  border-radius: 999px;
+  background: #22182f;
+  color: #e6d5ff !important;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.library-route #myLibrary .rail-heading {
+  margin-block: clamp(24px, 4vw, 54px) 20px;
+}
+
+html.library-route .library-eyebrow {
+  margin-bottom: 8px;
+  color: #d2a8ff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+html.library-route #libraryHeading {
+  color: #ffe0a1 !important;
+  font-size: clamp(38px, 6vw, 78px) !important;
+  font-weight: 800 !important;
+  line-height: 1.08;
+}
+
+html.library-route .library-description {
+  margin-top: 10px;
+  color: #d4c9df;
+  font-size: clamp(15px, 1.7vw, 19px);
+}
+
+html.library-route .library-switcher {
+  margin-block: 18px 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #a988c83b;
+}
+
+html.library-route .library-switcher button {
+  border-radius: 999px !important;
+  padding-inline: 20px !important;
+  background: #251a35 !important;
+}
+
+html.library-route .library-switcher button[aria-pressed="true"] {
+  background: linear-gradient(110deg, #ffd68a, #d5a2ff) !important;
+  color: #21132c !important;
+}
+
+html.library-route #libraryGrid .collection-empty {
+  padding: clamp(28px, 6vw, 72px) 20px;
+  border: 1px solid #a988c84d;
+  border-radius: 18px;
+  background: #21182d;
+  color: #e3d6f1;
+  text-align: center;
+}
+
+html.library-route .library-back:is(:hover, :focus-visible) {
+  border-color: #e0c0ff;
+}
