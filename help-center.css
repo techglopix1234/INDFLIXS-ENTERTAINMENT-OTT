@@ -1,14 +1,14 @@
-/* INDFLIXS Help Center — plum, wine and champagne. */
+/* INDFLIXS Help Center — ember, charcoal and amber. */
 #profilePanel #helpCenterSection {
-  --hc-accent: #ff9db2;
-  --hc-champagne: #f4cb70;
-  --hc-muted: #cbb9c9;
-  --hc-border: rgba(255, 157, 178, .24);
+  --hc-accent: #ff6149;
+  --hc-amber: #ffb454;
+  --hc-muted: #cbbdb8;
+  --hc-border: rgba(255, 97, 73, .28);
   min-height: 100dvh;
   padding: calc(var(--top-nav-height, 70px) + 24px) clamp(16px, 4vw, 64px) 48px !important;
   box-sizing: border-box;
-  color: #faeff5;
-  background: radial-gradient(ellipse at 90% 0%, #49233f 0%, transparent 46%), #1b1220;
+  color: #fff1e9;
+  background: radial-gradient(ellipse at 90% 0%, #51221e 0%, transparent 46%), #181313;
 }
 #helpCenterSection .help-center-inner { width: min(100%, 1040px); margin: 0 auto; }
 #helpCenterSection button, #helpCenterSection a { font: inherit; cursor: pointer; }
@@ -22,16 +22,16 @@
 #helpCenterSection .help-center-header {
   margin: 14px 0 32px; padding: clamp(22px, 4vw, 44px);
   border: 1px solid var(--hc-border); border-radius: 22px;
-  background: radial-gradient(ellipse at 95% 0%, #873c596e, transparent 55%),
-    linear-gradient(120deg, #352039, #211424);
+  background: radial-gradient(ellipse at 95% 0%, #8d291f80, transparent 55%),
+    linear-gradient(120deg, #38201d, #201615);
 }
 #helpCenterSection .help-center-kicker, #helpCenterSection .help-search-label {
   color: var(--hc-accent) !important; font-weight: 750;
 }
-#helpCenterSection .help-center-kicker { color: var(--hc-champagne) !important; font-size: 12px; letter-spacing: .16em; margin: 0; }
+#helpCenterSection .help-center-kicker { color: var(--hc-amber) !important; font-size: 12px; letter-spacing: .16em; margin: 0; }
 #profilePanel #helpCenterTitle {
   font-size: clamp(30px, 5vw, 54px); line-height: 1.12;
-  color: #fff0f5 !important; margin: 10px 0;
+  color: #fff3e8 !important; margin: 10px 0;
 }
 #helpCenterSection .help-center-header > p:not(.help-center-kicker),
 #helpCenterSection .help-content-subtitle { color: var(--hc-muted) !important; line-height: 1.55; }
@@ -41,24 +41,24 @@
 #helpCenterSection #helpSearchInput {
   width: 100%; min-height: 48px; box-sizing: border-box; padding: 12px 14px !important;
   border: 1px solid var(--hc-border) !important; border-radius: 10px !important;
-  background: #1a1220 !important; color: #fff !important; font-size: 16px;
+  background: #171313 !important; color: #fff !important; font-size: 16px;
 }
 #helpCenterSection .help-search-field > button, #helpCenterSection .help-contact a {
-  border: 1px solid var(--hc-champagne); border-radius: 10px; padding: 10px 20px;
-  background: var(--hc-champagne); color: #2c1321 !important; font-weight: 750; text-decoration: none;
+  border: 1px solid var(--hc-amber); border-radius: 10px; padding: 10px 20px;
+  background: var(--hc-amber); color: #29150b !important; font-weight: 750; text-decoration: none;
 }
 #helpCenterSection .help-suggestions {
   position: absolute; z-index: 12; top: calc(100% + 6px); left: 0; right: 0;
   margin: 0; padding: 5px; list-style: none; border: 1px solid var(--hc-border);
-  border-radius: 12px; background: #302035; box-shadow: 0 14px 32px #0008;
+  border-radius: 12px; background: #30201d; box-shadow: 0 14px 32px #0008;
   max-height: 310px; overflow-y: auto;
 }
 #helpCenterSection .help-option {
   display: grid; gap: 3px; padding: 10px 12px; border-radius: 8px;
-  color: #faeff5;
-  background: radial-gradient(ellipse at 90% 0%, #49233f 0%, transparent 46%), #1b1220; cursor: pointer; line-height: 1.35;
+  color: #fff1e9;
+  background: radial-gradient(ellipse at 90% 0%, #51221e 0%, transparent 46%), #181313; cursor: pointer; line-height: 1.35;
 }
-#helpCenterSection .help-option:hover, #helpCenterSection .help-option[aria-selected="true"] { background: #493047; }
+#helpCenterSection .help-option:hover, #helpCenterSection .help-option[aria-selected="true"] { background: #4d2921; }
 #helpCenterSection small { color: var(--hc-muted) !important; }
 #profilePanel #helpCenterSection .help-content-title {
   color: #fff !important; font-size: clamp(22px, 3vw, 30px); margin: 10px 0 4px;
@@ -67,15 +67,15 @@
 #helpCenterSection .help-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 #helpCenterSection .help-category-card, #helpCenterSection .help-article-link {
   display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
-  border: 1px solid var(--hc-border); border-radius: 14px; background: #2b1c30;
-  padding: 16px; color: #faeff5 !important; transition: background .15s, border-color .15s;
+  border: 1px solid var(--hc-border); border-radius: 14px; background: #291d1b;
+  padding: 16px; color: #fff1e9 !important; transition: background .15s, border-color .15s;
 }
 #helpCenterSection .help-category-card:hover, #helpCenterSection .help-article-link:hover {
-  background: #39243a; border-color: #ff9db2;
+  background: #3b2420; border-color: #ff6149;
 }
 #helpCenterSection .help-category-icon {
   width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center;
-  border-radius: 12px; color: var(--hc-accent); background: #ff9db21f;
+  border-radius: 12px; color: var(--hc-accent); background: #ff614925;
 }
 #helpCenterSection .help-category-icon svg { width: 24px; height: 24px; }
 #helpCenterSection .help-category-label, #helpCenterSection .help-article-link > span:first-child { display: grid; gap: 4px; min-width: 0; }
@@ -87,15 +87,15 @@
 #helpCenterSection .help-article-link { padding: 13px 16px; }
 #helpCenterSection .help-article-body, #helpCenterSection .help-empty {
   padding: 20px; margin-top: 16px; border: 1px solid var(--hc-border);
-  border-radius: 14px; background: #2b1c30; color: #e2d1df !important; line-height: 1.7;
+  border-radius: 14px; background: #291d1b; color: #e5d4cc !important; line-height: 1.7;
 }
 #helpCenterSection .help-article-body p { margin: 0 0 18px; color: inherit !important; }
 #helpCenterSection .help-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; border-top: 1px solid var(--hc-border); padding-top: 14px; }
-#helpCenterSection .help-small-button { border: 1px solid var(--hc-border); border-radius: 8px; background: #38253a; color: var(--hc-accent); padding: 5px 14px; }
+#helpCenterSection .help-small-button { border: 1px solid var(--hc-border); border-radius: 8px; background: #39241f; color: var(--hc-accent); padding: 5px 14px; }
 #helpCenterSection .help-contact {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
   margin-top: 30px; padding: 20px; border: 1px solid var(--hc-border); border-radius: 16px;
-  background: linear-gradient(110deg, #422638, #2b1c30);
+  background: linear-gradient(110deg, #49251d, #291d1b);
 }
 #helpCenterSection .help-contact strong, #helpCenterSection .help-contact span { display: block; }
 #helpCenterSection .help-contact strong { color: var(--hc-accent); }
@@ -111,51 +111,51 @@
   #helpCenterSection * { transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Cinematic lighting and warm metallic accents. */
+/* Cinematic ember lighting and amber accents. */
 #helpCenterSection .help-center-header {
   position: relative;
   isolation: isolate;
-  border-color: #ad718269;
+  border-color: #c95b435f;
   background:
-    radial-gradient(ellipse at 95% 0%, #c9647c42, transparent 47%),
-    radial-gradient(ellipse at 0% 100%, #bc854622, transparent 48%),
-    linear-gradient(120deg, #382039, #211424 75%);
-  box-shadow: 0 16px 45px #11091465, inset 0 1px 0 #ffd6c72e;
+    radial-gradient(ellipse at 95% 0%, #ff593c54, transparent 47%),
+    radial-gradient(ellipse at 0% 100%, #ff9b3429, transparent 48%),
+    linear-gradient(120deg, #3c211c, #201615 75%);
+  box-shadow: 0 16px 45px #10080665, inset 0 1px 0 #ffd6a52e;
 }
 #profilePanel #helpCenterTitle {
-  color: #fff3ed !important;
+  color: #fff2df !important;
   letter-spacing: -.045em;
-  text-shadow: 0 3px 22px #ed9caa38;
+  text-shadow: 0 3px 22px #ff6a4338;
 }
 #helpCenterSection .help-center-kicker {
   letter-spacing: .19em;
 }
 #helpCenterSection .help-search-field > button, #helpCenterSection .help-contact a {
-  background: linear-gradient(120deg, #ffe0a0, #eebd68 70%, #df9c63);
-  border-color: #f8d48b;
-  box-shadow: 0 5px 18px #eebd682b;
+  background: linear-gradient(120deg, #ffd080, #ff8c36 70%, #f24b2d);
+  border-color: #ffab54;
+  box-shadow: 0 5px 18px #ff7b302b;
   transition: filter .16s, box-shadow .16s;
 }
 #helpCenterSection .help-search-field > button:hover, #helpCenterSection .help-contact a:hover {
   filter: brightness(1.08);
-  box-shadow: 0 6px 24px #eebd684a;
+  box-shadow: 0 6px 24px #ff7b304a;
 }
 #helpCenterSection .help-category-card, #helpCenterSection .help-article-link {
-  background: linear-gradient(120deg, #302037, #25192c);
-  border-color: #aa73834d;
-  box-shadow: inset 0 1px 0 #ffd6c710;
+  background: linear-gradient(120deg, #30201c, #211817);
+  border-color: #b9533d55;
+  box-shadow: inset 0 1px 0 #ffd6a510;
   transition: background .16s, border-color .16s, box-shadow .16s;
 }
 #helpCenterSection .help-category-card:hover, #helpCenterSection .help-article-link:hover {
-  background: linear-gradient(120deg, #482b42, #302037);
-  border-color: #ff9db29c;
-  box-shadow: 0 5px 22px #e97b9524;
+  background: linear-gradient(120deg, #48271f, #30201c);
+  border-color: #ff61499c;
+  box-shadow: 0 5px 22px #ff563524;
 }
 #helpCenterSection .help-category-icon {
-  background: linear-gradient(135deg, #ff9db234, #e9b87017);
-  border: 1px solid #ffb4c333;
-  color: #ffb4c3;
+  background: linear-gradient(135deg, #ff614934, #ffad421f);
+  border: 1px solid #ff9b5633;
+  color: #ff9b63;
 }
 #helpCenterSection .help-category-label em {
-  color: var(--hc-champagne);
+  color: var(--hc-amber);
 }
