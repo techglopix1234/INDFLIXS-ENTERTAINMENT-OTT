@@ -1,35 +1,37 @@
-/* INDFLIXS support. All rules are scoped to the Help Center view. */
+/* INDFLIXS Help Center — plum, wine and champagne. */
 #profilePanel #helpCenterSection {
-  --hc-gold: #f4cb70;
-  --hc-muted: #bcbcc5;
-  --hc-border: rgba(244, 203, 112, .20);
+  --hc-accent: #ff9db2;
+  --hc-champagne: #f4cb70;
+  --hc-muted: #cbb9c9;
+  --hc-border: rgba(255, 157, 178, .24);
   min-height: 100dvh;
   padding: calc(var(--top-nav-height, 70px) + 24px) clamp(16px, 4vw, 64px) 48px !important;
   box-sizing: border-box;
-  color: #f7f3ec;
+  color: #faeff5;
+  background: radial-gradient(ellipse at 90% 0%, #49233f 0%, transparent 46%), #1b1220;
 }
 #helpCenterSection .help-center-inner { width: min(100%, 1040px); margin: 0 auto; }
 #helpCenterSection button, #helpCenterSection a { font: inherit; cursor: pointer; }
 #helpCenterSection button:focus-visible, #helpCenterSection a:focus-visible,
-#helpCenterSection input:focus-visible { outline: 2px solid var(--hc-gold); outline-offset: 3px; }
+#helpCenterSection input:focus-visible { outline: 2px solid var(--hc-accent); outline-offset: 3px; }
 #helpCenterSection .help-center-back, #helpCenterSection .help-local-back,
 #helpCenterSection .help-breadcrumb {
-  border: 0; background: transparent; color: var(--hc-gold) !important;
+  border: 0; background: transparent; color: var(--hc-accent) !important;
   padding: 8px 0; font-weight: 650;
 }
 #helpCenterSection .help-center-header {
   margin: 14px 0 32px; padding: clamp(22px, 4vw, 44px);
   border: 1px solid var(--hc-border); border-radius: 22px;
-  background: radial-gradient(ellipse at 95% 0%, #79541f66, transparent 55%),
-    linear-gradient(120deg, #1b1918, #111216);
+  background: radial-gradient(ellipse at 95% 0%, #873c596e, transparent 55%),
+    linear-gradient(120deg, #352039, #211424);
 }
 #helpCenterSection .help-center-kicker, #helpCenterSection .help-search-label {
-  color: var(--hc-gold) !important; font-weight: 750;
+  color: var(--hc-accent) !important; font-weight: 750;
 }
-#helpCenterSection .help-center-kicker { font-size: 12px; letter-spacing: .16em; margin: 0; }
+#helpCenterSection .help-center-kicker { color: var(--hc-champagne) !important; font-size: 12px; letter-spacing: .16em; margin: 0; }
 #profilePanel #helpCenterTitle {
   font-size: clamp(30px, 5vw, 54px); line-height: 1.12;
-  color: #fff5df !important; margin: 10px 0;
+  color: #fff0f5 !important; margin: 10px 0;
 }
 #helpCenterSection .help-center-header > p:not(.help-center-kicker),
 #helpCenterSection .help-content-subtitle { color: var(--hc-muted) !important; line-height: 1.55; }
@@ -39,23 +41,24 @@
 #helpCenterSection #helpSearchInput {
   width: 100%; min-height: 48px; box-sizing: border-box; padding: 12px 14px !important;
   border: 1px solid var(--hc-border) !important; border-radius: 10px !important;
-  background: #101115 !important; color: #fff !important; font-size: 16px;
+  background: #1a1220 !important; color: #fff !important; font-size: 16px;
 }
 #helpCenterSection .help-search-field > button, #helpCenterSection .help-contact a {
-  border: 1px solid var(--hc-gold); border-radius: 10px; padding: 10px 20px;
-  background: var(--hc-gold); color: #211708 !important; font-weight: 750; text-decoration: none;
+  border: 1px solid var(--hc-champagne); border-radius: 10px; padding: 10px 20px;
+  background: var(--hc-champagne); color: #2c1321 !important; font-weight: 750; text-decoration: none;
 }
 #helpCenterSection .help-suggestions {
   position: absolute; z-index: 12; top: calc(100% + 6px); left: 0; right: 0;
   margin: 0; padding: 5px; list-style: none; border: 1px solid var(--hc-border);
-  border-radius: 12px; background: #202126; box-shadow: 0 14px 32px #0008;
+  border-radius: 12px; background: #302035; box-shadow: 0 14px 32px #0008;
   max-height: 310px; overflow-y: auto;
 }
 #helpCenterSection .help-option {
   display: grid; gap: 3px; padding: 10px 12px; border-radius: 8px;
-  color: #f7f3ec; cursor: pointer; line-height: 1.35;
+  color: #faeff5;
+  background: radial-gradient(ellipse at 90% 0%, #49233f 0%, transparent 46%), #1b1220; cursor: pointer; line-height: 1.35;
 }
-#helpCenterSection .help-option:hover, #helpCenterSection .help-option[aria-selected="true"] { background: #393126; }
+#helpCenterSection .help-option:hover, #helpCenterSection .help-option[aria-selected="true"] { background: #493047; }
 #helpCenterSection small { color: var(--hc-muted) !important; }
 #profilePanel #helpCenterSection .help-content-title {
   color: #fff !important; font-size: clamp(22px, 3vw, 30px); margin: 10px 0 4px;
@@ -64,38 +67,38 @@
 #helpCenterSection .help-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 #helpCenterSection .help-category-card, #helpCenterSection .help-article-link {
   display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
-  border: 1px solid var(--hc-border); border-radius: 14px; background: #191a1e;
-  padding: 16px; color: #f5f1e9 !important; transition: background .15s, border-color .15s;
+  border: 1px solid var(--hc-border); border-radius: 14px; background: #2b1c30;
+  padding: 16px; color: #faeff5 !important; transition: background .15s, border-color .15s;
 }
 #helpCenterSection .help-category-card:hover, #helpCenterSection .help-article-link:hover {
-  background: #26231e; border-color: #b68e45;
+  background: #39243a; border-color: #ff9db2;
 }
 #helpCenterSection .help-category-icon {
   width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center;
-  border-radius: 12px; color: var(--hc-gold); background: #f4cb7019;
+  border-radius: 12px; color: var(--hc-accent); background: #ff9db21f;
 }
 #helpCenterSection .help-category-icon svg { width: 24px; height: 24px; }
 #helpCenterSection .help-category-label, #helpCenterSection .help-article-link > span:first-child { display: grid; gap: 4px; min-width: 0; }
 #helpCenterSection .help-category-label strong, #helpCenterSection .help-article-link strong { line-height: 1.35; }
-#helpCenterSection .help-category-label em { color: var(--hc-gold); font-size: 12px; font-style: normal; }
-#helpCenterSection .help-arrow { margin-left: auto; color: var(--hc-gold); flex-shrink: 0; }
+#helpCenterSection .help-category-label em { color: var(--hc-accent); font-size: 12px; font-style: normal; }
+#helpCenterSection .help-arrow { margin-left: auto; color: var(--hc-accent); flex-shrink: 0; }
 #helpCenterSection .help-subheading { margin-top: 30px !important; margin-bottom: 12px !important; }
 #helpCenterSection .help-article-list { display: grid; gap: 8px; }
 #helpCenterSection .help-article-link { padding: 13px 16px; }
 #helpCenterSection .help-article-body, #helpCenterSection .help-empty {
   padding: 20px; margin-top: 16px; border: 1px solid var(--hc-border);
-  border-radius: 14px; background: #191a1e; color: #ddd9d1 !important; line-height: 1.7;
+  border-radius: 14px; background: #2b1c30; color: #e2d1df !important; line-height: 1.7;
 }
 #helpCenterSection .help-article-body p { margin: 0 0 18px; color: inherit !important; }
 #helpCenterSection .help-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; border-top: 1px solid var(--hc-border); padding-top: 14px; }
-#helpCenterSection .help-small-button { border: 1px solid var(--hc-border); border-radius: 8px; background: #28231b; color: var(--hc-gold); padding: 5px 14px; }
+#helpCenterSection .help-small-button { border: 1px solid var(--hc-border); border-radius: 8px; background: #38253a; color: var(--hc-accent); padding: 5px 14px; }
 #helpCenterSection .help-contact {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
   margin-top: 30px; padding: 20px; border: 1px solid var(--hc-border); border-radius: 16px;
-  background: linear-gradient(110deg, #2b2318, #191a1e);
+  background: linear-gradient(110deg, #422638, #2b1c30);
 }
 #helpCenterSection .help-contact strong, #helpCenterSection .help-contact span { display: block; }
-#helpCenterSection .help-contact strong { color: var(--hc-gold); }
+#helpCenterSection .help-contact strong { color: var(--hc-accent); }
 #helpCenterSection .help-contact span { color: var(--hc-muted); margin-top: 4px; }
 #helpCenterSection [hidden] { display: none !important; }
 @media (max-width: 640px) {
