@@ -2320,75 +2320,11 @@ function openHelpSettings() {
 }
 
 function openHelpCenter() {
+  document.getElementById("helpCenterSection")?.dispatchEvent(new Event("help-reset"));
   applyProfileStep("helpCenter");
   rememberProfileStep("helpCenter");
   const card = document.querySelector("#profilePanel .side-card");
   if (card) card.scrollTop = 0;
-}
-
-function helpSearchTerms(value) {
-  const stopWords = new Set(["how", "do", "does", "i", "my", "me", "the", "a", "an",
-    "to", "can", "what", "if", "is", "are", "in", "on", "it", "for", "but", "or", "and", "why", "should"]);
-  return String(value).toLowerCase()
-    .replace(/\b(log|sign)\s+in\b/g, "login")
-    .replace(/\b(log|sign)\s+out\b/g, "logout")
-    .replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/)
-    .filter(word => word && !stopWords.has(word))
-    .map(word => word.replace(/(?:ing|ed|s)$/, "") || word);
-}
-
-function filterHelpTopics() {
-  const input = document.getElementById("helpSearchInput");
-  const topics = document.getElementById("helpTopics");
-  const status = document.getElementById("helpSearchStatus");
-  if (!input || !topics || !status) return;
-  const query = input.value.trim();
-  const terms = helpSearchTerms(query);
-  const entries = [...topics.querySelectorAll(".help-topic")].map(topic => {
-    const topicWords = helpSearchTerms(topic.querySelector("summary").textContent.replace(/\d+ questions?/, ""));
-    const questions = [...topic.querySelectorAll(".help-question")].map(question => {
-      const titleWords = helpSearchTerms(question.querySelector("summary").textContent);
-      const bodyWords = helpSearchTerms(question.querySelector("p").textContent);
-      const hasWord = (words, term) => words.some(word =>
-        word === term || (term.length >= 4 && word.startsWith(term)));
-      const score = terms.reduce((sum, term) => sum + (hasWord(titleWords, term) ? 3
-        : hasWord(bodyWords, term) ? 2 : hasWord(topicWords, term) ? 1 : 0), 0);
-      return { question, score };
-    });
-    return { topic, questions };
-  });
-  const bestScore = Math.max(0, ...entries.flatMap(entry => entry.questions.map(item => item.score)));
-  let matches = 0;
-  for (const { topic, questions } of entries) {
-    let visible = 0;
-    for (const { question, score } of questions) {
-      const match = !query || (bestScore > 0 && score >= bestScore * .6);
-      question.hidden = !match;
-      if (match) { visible++; matches++; }
-      if (query || !match) question.open = false;
-    }
-    topic.hidden = visible === 0;
-    if (query || topic.dataset.filtered === "true") topic.open = Boolean(query && visible);
-    topic.dataset.filtered = String(Boolean(query));
-    topic.querySelector("summary span").textContent = visible + (visible === 1 ? " question" : " questions");
-  }
-  status.textContent = query
-    ? (matches ? `${matches} matching ${matches === 1 ? "question" : "questions"}` : "No matching questions. Try different words or contact Customer Care.")
-    : "";
-}
-
-function wireHelpCenter() {
-  const form = document.getElementById("helpSearchForm");
-  const input = document.getElementById("helpSearchInput");
-  if (!form || !input) return;
-  input.addEventListener("input", filterHelpTopics);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    filterHelpTopics();
-    if (input.value.trim()) {
-      document.querySelector(".help-topic:not([hidden]) > summary")?.focus();
-    }
-  });
 }
 
 function backFromSettingsClick(event) {
@@ -3801,6 +3737,7 @@ function goBackPage() {
   const profilePanel = document.getElementById("profilePanel");
   if (profilePanel && !profilePanel.classList.contains("hidden")) {
     const currentView = getActiveProfileView();
+    if (currentView === "helpCenter" && helpCenterGoBack()) return;
     if (currentView === "home") {
       closeProfile();
       return;

@@ -33,7 +33,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="cinema/horizon.jpg">
-  <link rel="stylesheet" href="style.css?v=help-center-01">
+  <link rel="stylesheet" href="style.css?v=help-center-02">
+  <link rel="stylesheet" href="help-center.css?v=1">
 </head>
 <body class="has-site-background">
   <div class="site-background" aria-hidden="true">
@@ -469,53 +470,21 @@
           <header class="help-center-header">
             <p class="help-center-kicker">INDFLIXS SUPPORT</p>
             <h2 id="helpCenterTitle">How can we help you?</h2>
-            <p>Search for an answer or browse the Help Center topics below.</p>
+            <p>Find answers, explore support topics and get back to watching.</p>
             <form id="helpSearchForm" class="help-search-form" role="search">
-              <label for="helpSearchInput" class="help-search-label">Type your question</label>
+              <label for="helpSearchInput" class="help-search-label">Search the Help Center</label>
               <div class="help-search-field">
-                <input id="helpSearchInput" type="search" placeholder="For example, how do I resend my OTP?" autocomplete="off">
+                <div class="help-input-wrap">
+                  <input id="helpSearchInput" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="helpSuggestions" placeholder="Search a question, topic or error" autocomplete="off">
+                  <ul id="helpSuggestions" class="help-suggestions" role="listbox" aria-label="Suggested articles" hidden></ul>
+                </div>
                 <button type="submit">Search</button>
               </div>
             </form>
           </header>
-          <h3 class="help-topics-title">Browse help topics</h3>
-          <p id="helpSearchStatus" class="help-search-status" role="status" aria-live="polite"></p>
-          <div id="helpTopics" class="help-topics">
-            <details class="help-topic">
-              <summary>Login &amp; Account <span>5 questions</span></summary>
-              <details class="help-question"><summary>How do I log in to INDFLIXS?</summary><p>Select Login, enter your name, email and mobile number, then follow the OTP verification steps.</p></details>
-              <details class="help-question"><summary>What should I do if I don’t receive my OTP?</summary><p>Check the mobile number and country code you entered. When the resend timer ends, select Resend OTP. If the issue continues, contact Customer Care.</p></details>
-              <details class="help-question"><summary>How can I resend my OTP?</summary><p>On the OTP screen, wait for the countdown to finish and select Resend OTP.</p></details>
-              <details class="help-question"><summary>Can I change my registered email or mobile number?</summary><p>You can update your name and email through the dashboard profile editor. For help changing your registered mobile number, contact Customer Care.</p></details>
-              <details class="help-question"><summary>How do I log out of my account?</summary><p>Open Dashboard, select Settings and choose Log Out.</p></details>
-            </details>
-            <details class="help-topic">
-              <summary>Subscription &amp; Payments <span>7 questions</span></summary>
-              <details class="help-question"><summary>How do I subscribe to a plan?</summary><p>Select Buy Plan, choose a duration and plan, then select a payment option. Log in first if prompted.</p></details>
-              <details class="help-question"><summary>What subscription plans are available?</summary><p>Open Buy Plan to compare the available monthly, 3-month and yearly plans, including their prices and features.</p></details>
-              <details class="help-question"><summary>How can I upgrade my current plan?</summary><p>Open Buy Plan and review the available tiers. Choose the plan you want and follow the payment options shown.</p></details>
-              <details class="help-question"><summary>How do I check my subscription expiry date?</summary><p>Your dashboard shows your current plan. If you need the exact expiry date, contact Customer Care for assistance.</p></details>
-              <details class="help-question"><summary>What should I do if my payment fails?</summary><p>Check your payment app or bank status before retrying. If no payment was taken, return to Buy Plan and try an available payment option.</p></details>
-              <details class="help-question"><summary>What if money is deducted but my subscription is not activated?</summary><p>Check the payment status and your current plan in Dashboard. Contact Customer Care with the transaction reference and payment date. Never share an OTP or full card number.</p></details>
-              <details class="help-question"><summary>How can I cancel my subscription?</summary><p>Contact Customer Care for help with cancellation and your current plan’s terms.</p></details>
-            </details>
-            <details class="help-topic">
-              <summary>Streaming &amp; Playback <span>4 questions</span></summary>
-              <details class="help-question"><summary>Why is my video not playing?</summary><p>Check your internet connection, then retry the video. If it still fails, refresh the page or try another supported browser.</p></details>
-              <details class="help-question"><summary>What should I do if the video keeps buffering?</summary><p>Check your connection and close other bandwidth-heavy activities. If quality options are available in playback settings, try a lower quality.</p></details>
-              <details class="help-question"><summary>How can I change video quality?</summary><p>While playing a video, open Playback settings and choose a quality option if the video offers multiple qualities.</p></details>
-              <details class="help-question"><summary>How do I add a movie to My List?</summary><p>Select the + button on a video card to save it. Open My List to see your saved titles.</p></details>
-            </details>
-            <details class="help-topic">
-              <summary>Profiles &amp; Settings <span>3 questions</span></summary>
-              <details class="help-question"><summary>How do I create a new profile?</summary><p>Open Dashboard, select the add-profile option, choose an avatar and enter a name, then save the profile.</p></details>
-              <details class="help-question"><summary>How do I switch between profiles?</summary><p>Open Dashboard and select Switch Profile, then choose the profile you want to use.</p></details>
-              <details class="help-question"><summary>How do I enable Parental Lock?</summary><p>Open Dashboard, go to Settings and turn on the Parental Lock toggle.</p></details>
-            </details>
-          </div>
+          <div id="helpContent" class="help-content"></div>
           <div class="help-contact">
-            <strong>Still need help?</strong>
-            <span>Contact Customer Care for further assistance.</span>
+            <div><strong>Still need help?</strong><span>Contact Customer Care for further assistance.</span></div>
             <a href="tel:9606015974">Call Customer Care</a>
           </div>
         </div>
@@ -714,7 +683,8 @@
     <strong>INDFLIXS</strong>
   </footer>
 
-  <script src="script.js?v=help-center-01"></script>
+  <script src="help-center.js?v=1"></script>
+  <script src="script.js?v=help-center-02"></script>
 </body>
 </html>
 
