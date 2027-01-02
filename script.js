@@ -2229,6 +2229,7 @@ function applyProfileStep(view) {
   document.getElementById("helpSettingsSection")?.classList.add("hidden");
   document.getElementById("avatarSection")?.classList.add("hidden");
   document.getElementById("footerPageSection")?.classList.add("hidden");
+  document.getElementById("helpCenterSection")?.classList.add("hidden");
   document.getElementById("profileEditForm")?.classList.add("hidden");
   setProfileEditMode(false);
   document.getElementById("mySpaceHome")?.classList.remove("hidden");
@@ -2246,6 +2247,9 @@ function applyProfileStep(view) {
   } else if (view === "footer") {
     document.getElementById("mySpaceHome")?.classList.add("hidden");
     document.getElementById("footerPageSection")?.classList.remove("hidden");
+  } else if (view === "helpCenter") {
+    document.getElementById("mySpaceHome")?.classList.add("hidden");
+    document.getElementById("helpCenterSection")?.classList.remove("hidden");
   } else if (view === "edit") {
     document.getElementById("profileEditForm")?.classList.remove("hidden");
     setProfileEditMode(true);
@@ -2263,6 +2267,7 @@ function hideSpaceSections() {
   document.getElementById("helpSettingsSection")?.classList.add("hidden");
   document.getElementById("avatarSection")?.classList.add("hidden");
   document.getElementById("footerPageSection")?.classList.add("hidden");
+  document.getElementById("helpCenterSection")?.classList.add("hidden");
   document.getElementById("profileEditForm")?.classList.add("hidden");
   setProfileEditMode(false);
   document.getElementById("mySpaceHome")?.classList.remove("hidden");
@@ -2275,6 +2280,7 @@ function openSubscribePlans() {
   document.getElementById("helpSettingsSection")?.classList.add("hidden");
   document.getElementById("avatarSection")?.classList.add("hidden");
   document.getElementById("footerPageSection")?.classList.add("hidden");
+  document.getElementById("helpCenterSection")?.classList.add("hidden");
   document.getElementById("profileEditForm")?.classList.add("hidden");
   setProfileEditMode(false);
   document.getElementById("subscribeSection")?.classList.remove("hidden");
@@ -2305,11 +2311,84 @@ function openHelpSettings() {
   document.getElementById("subscribeSection")?.classList.add("hidden");
   document.getElementById("avatarSection")?.classList.add("hidden");
   document.getElementById("footerPageSection")?.classList.add("hidden");
+  document.getElementById("helpCenterSection")?.classList.add("hidden");
   document.getElementById("profileEditForm")?.classList.add("hidden");
   setProfileEditMode(false);
   document.getElementById("helpSettingsSection")?.classList.remove("hidden");
   renderSettings();
   rememberProfileStep("help");
+}
+
+function openHelpCenter() {
+  applyProfileStep("helpCenter");
+  rememberProfileStep("helpCenter");
+  const card = document.querySelector("#profilePanel .side-card");
+  if (card) card.scrollTop = 0;
+}
+
+function helpSearchTerms(value) {
+  const stopWords = new Set(["how", "do", "does", "i", "my", "me", "the", "a", "an",
+    "to", "can", "what", "if", "is", "are", "in", "on", "it", "for", "but", "or", "and", "why", "should"]);
+  return String(value).toLowerCase()
+    .replace(/\b(log|sign)\s+in\b/g, "login")
+    .replace(/\b(log|sign)\s+out\b/g, "logout")
+    .replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/)
+    .filter(word => word && !stopWords.has(word))
+    .map(word => word.replace(/(?:ing|ed|s)$/, "") || word);
+}
+
+function filterHelpTopics() {
+  const input = document.getElementById("helpSearchInput");
+  const topics = document.getElementById("helpTopics");
+  const status = document.getElementById("helpSearchStatus");
+  if (!input || !topics || !status) return;
+  const query = input.value.trim();
+  const terms = helpSearchTerms(query);
+  const entries = [...topics.querySelectorAll(".help-topic")].map(topic => {
+    const topicWords = helpSearchTerms(topic.querySelector("summary").textContent.replace(/\d+ questions?/, ""));
+    const questions = [...topic.querySelectorAll(".help-question")].map(question => {
+      const titleWords = helpSearchTerms(question.querySelector("summary").textContent);
+      const bodyWords = helpSearchTerms(question.querySelector("p").textContent);
+      const hasWord = (words, term) => words.some(word =>
+        word === term || (term.length >= 4 && word.startsWith(term)));
+      const score = terms.reduce((sum, term) => sum + (hasWord(titleWords, term) ? 3
+        : hasWord(bodyWords, term) ? 2 : hasWord(topicWords, term) ? 1 : 0), 0);
+      return { question, score };
+    });
+    return { topic, questions };
+  });
+  const bestScore = Math.max(0, ...entries.flatMap(entry => entry.questions.map(item => item.score)));
+  let matches = 0;
+  for (const { topic, questions } of entries) {
+    let visible = 0;
+    for (const { question, score } of questions) {
+      const match = !query || (bestScore > 0 && score >= bestScore * .6);
+      question.hidden = !match;
+      if (match) { visible++; matches++; }
+      if (query || !match) question.open = false;
+    }
+    topic.hidden = visible === 0;
+    if (query || topic.dataset.filtered === "true") topic.open = Boolean(query && visible);
+    topic.dataset.filtered = String(Boolean(query));
+    topic.querySelector("summary span").textContent = visible + (visible === 1 ? " question" : " questions");
+  }
+  status.textContent = query
+    ? (matches ? `${matches} matching ${matches === 1 ? "question" : "questions"}` : "No matching questions. Try different words or contact Customer Care.")
+    : "";
+}
+
+function wireHelpCenter() {
+  const form = document.getElementById("helpSearchForm");
+  const input = document.getElementById("helpSearchInput");
+  if (!form || !input) return;
+  input.addEventListener("input", filterHelpTopics);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    filterHelpTopics();
+    if (input.value.trim()) {
+      document.querySelector(".help-topic:not([hidden]) > summary")?.focus();
+    }
+  });
 }
 
 function backFromSettingsClick(event) {
@@ -2326,6 +2405,7 @@ function showAvatarPicker(isAdd = false) {
   document.getElementById("mySpaceHome")?.classList.add("hidden");
   document.getElementById("helpSettingsSection")?.classList.add("hidden");
   document.getElementById("footerPageSection")?.classList.add("hidden");
+  document.getElementById("helpCenterSection")?.classList.add("hidden");
   document.getElementById("avatarSection")?.classList.remove("hidden");
   const normalCount = getCurrentProfiles().filter(profile => !profile.isKids).length;
   const nextNumber = Math.min(normalCount + 1, MAX_NORMAL_PROFILES);
@@ -2673,6 +2753,11 @@ function getFooterPageCopy(title) {
 }
 
 function openFooterPage(title) {
+  if (title === "Help Center") {
+    openHelpCenter();
+    return;
+  }
+  document.getElementById("helpCenterSection")?.classList.add("hidden");
   document.getElementById("profilePanel")?.classList.remove("help-split");
   document.getElementById("mySpaceHome")?.classList.add("hidden");
   document.getElementById("subscribeSection")?.classList.add("hidden");
@@ -2847,10 +2932,13 @@ function renderSettings() {
 }
 
 function showSettingsDetail(type, button) {
+  if (type === "help") {
+    openHelpCenter();
+    return;
+  }
   document.querySelectorAll(".settings-item").forEach(item => item.classList.remove("active"));
   button?.classList.add("active");
   document.getElementById("parentalLockPanel")?.classList.toggle("hidden", type !== "parental");
-  document.getElementById("helpCenterPanel")?.classList.toggle("hidden", type !== "help");
 }
 
 function toggleParentalLock(enabled) {
@@ -3688,6 +3776,7 @@ function switchProfile() {
 
 
 function getActiveProfileView() {
+  if (!document.getElementById("helpCenterSection")?.classList.contains("hidden")) return "helpCenter";
   if (!document.getElementById("avatarSection")?.classList.contains("hidden")) return "avatar";
   if (!document.getElementById("subscribeSection")?.classList.contains("hidden")) return "plans";
   if (!document.getElementById("helpSettingsSection")?.classList.contains("hidden")) return "help";
@@ -4107,6 +4196,7 @@ function initializeApp() {
   titles = [...getStoredUploads(), ...titles];
   wireNavTooltipHover();
   wireSearchControls();
+  wireHelpCenter();
   wireLanguageDropdown();
   wireSectionDropdown();
   updateLanguageButtonLabel();

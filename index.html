@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="cinema/horizon.jpg">
-  <link rel="stylesheet" href="style.css?v=library-header-02">
+  <link rel="stylesheet" href="style.css?v=help-center-01">
 </head>
 <body class="has-site-background">
   <div class="site-background" aria-hidden="true">
@@ -431,7 +431,7 @@
             <span class="settings-icon">&#9635;</span>
             <span><strong>Parental Controls</strong></span>
           </button>
-          <button class="settings-item" type="button" onclick="showSettingsDetail('help', this)">
+          <button class="settings-item" type="button" onclick="openHelpCenter()">
             <span class="settings-icon">?</span>
             <span><strong>Help Center</strong></span>
           </button>
@@ -448,11 +448,6 @@
               <span></span>
             </label>
           </div>
-          <div class="settings-detail-panel hidden" id="helpCenterPanel">
-            <h2>Help Center</h2>
-            <p>For login, plan, profile, playback, and parental lock help, send your question from here.</p>
-            <button class="primary-btn" type="button" onclick="openFooterPage('Help Center')">Open Help Center</button>
-          </div>
           <div class="settings-account-row">
             <div><span>Registered Email</span><strong id="settingsEmail">user@example.com</strong></div>
             <button type="button" onclick="openProfileEditor()">Update</button>
@@ -465,6 +460,64 @@
           </div>
           <h3>Other Devices</h3>
           <div class="device-list" id="deviceList"></div>
+        </div>
+      </section>
+
+      <section id="helpCenterSection" class="space-view help-center-view hidden" aria-labelledby="helpCenterTitle">
+        <div class="help-center-inner">
+          <button class="help-center-back" type="button" onclick="goBackPage()">&#8592; Back</button>
+          <header class="help-center-header">
+            <p class="help-center-kicker">INDFLIXS SUPPORT</p>
+            <h2 id="helpCenterTitle">How can we help you?</h2>
+            <p>Search for an answer or browse the Help Center topics below.</p>
+            <form id="helpSearchForm" class="help-search-form" role="search">
+              <label for="helpSearchInput" class="help-search-label">Type your question</label>
+              <div class="help-search-field">
+                <input id="helpSearchInput" type="search" placeholder="For example, how do I resend my OTP?" autocomplete="off">
+                <button type="submit">Search</button>
+              </div>
+            </form>
+          </header>
+          <h3 class="help-topics-title">Browse help topics</h3>
+          <p id="helpSearchStatus" class="help-search-status" role="status" aria-live="polite"></p>
+          <div id="helpTopics" class="help-topics">
+            <details class="help-topic">
+              <summary>Login &amp; Account <span>5 questions</span></summary>
+              <details class="help-question"><summary>How do I log in to INDFLIXS?</summary><p>Select Login, enter your name, email and mobile number, then follow the OTP verification steps.</p></details>
+              <details class="help-question"><summary>What should I do if I don’t receive my OTP?</summary><p>Check the mobile number and country code you entered. When the resend timer ends, select Resend OTP. If the issue continues, contact Customer Care.</p></details>
+              <details class="help-question"><summary>How can I resend my OTP?</summary><p>On the OTP screen, wait for the countdown to finish and select Resend OTP.</p></details>
+              <details class="help-question"><summary>Can I change my registered email or mobile number?</summary><p>You can update your name and email through the dashboard profile editor. For help changing your registered mobile number, contact Customer Care.</p></details>
+              <details class="help-question"><summary>How do I log out of my account?</summary><p>Open Dashboard, select Settings and choose Log Out.</p></details>
+            </details>
+            <details class="help-topic">
+              <summary>Subscription &amp; Payments <span>7 questions</span></summary>
+              <details class="help-question"><summary>How do I subscribe to a plan?</summary><p>Select Buy Plan, choose a duration and plan, then select a payment option. Log in first if prompted.</p></details>
+              <details class="help-question"><summary>What subscription plans are available?</summary><p>Open Buy Plan to compare the available monthly, 3-month and yearly plans, including their prices and features.</p></details>
+              <details class="help-question"><summary>How can I upgrade my current plan?</summary><p>Open Buy Plan and review the available tiers. Choose the plan you want and follow the payment options shown.</p></details>
+              <details class="help-question"><summary>How do I check my subscription expiry date?</summary><p>Your dashboard shows your current plan. If you need the exact expiry date, contact Customer Care for assistance.</p></details>
+              <details class="help-question"><summary>What should I do if my payment fails?</summary><p>Check your payment app or bank status before retrying. If no payment was taken, return to Buy Plan and try an available payment option.</p></details>
+              <details class="help-question"><summary>What if money is deducted but my subscription is not activated?</summary><p>Check the payment status and your current plan in Dashboard. Contact Customer Care with the transaction reference and payment date. Never share an OTP or full card number.</p></details>
+              <details class="help-question"><summary>How can I cancel my subscription?</summary><p>Contact Customer Care for help with cancellation and your current plan’s terms.</p></details>
+            </details>
+            <details class="help-topic">
+              <summary>Streaming &amp; Playback <span>4 questions</span></summary>
+              <details class="help-question"><summary>Why is my video not playing?</summary><p>Check your internet connection, then retry the video. If it still fails, refresh the page or try another supported browser.</p></details>
+              <details class="help-question"><summary>What should I do if the video keeps buffering?</summary><p>Check your connection and close other bandwidth-heavy activities. If quality options are available in playback settings, try a lower quality.</p></details>
+              <details class="help-question"><summary>How can I change video quality?</summary><p>While playing a video, open Playback settings and choose a quality option if the video offers multiple qualities.</p></details>
+              <details class="help-question"><summary>How do I add a movie to My List?</summary><p>Select the + button on a video card to save it. Open My List to see your saved titles.</p></details>
+            </details>
+            <details class="help-topic">
+              <summary>Profiles &amp; Settings <span>3 questions</span></summary>
+              <details class="help-question"><summary>How do I create a new profile?</summary><p>Open Dashboard, select the add-profile option, choose an avatar and enter a name, then save the profile.</p></details>
+              <details class="help-question"><summary>How do I switch between profiles?</summary><p>Open Dashboard and select Switch Profile, then choose the profile you want to use.</p></details>
+              <details class="help-question"><summary>How do I enable Parental Lock?</summary><p>Open Dashboard, go to Settings and turn on the Parental Lock toggle.</p></details>
+            </details>
+          </div>
+          <div class="help-contact">
+            <strong>Still need help?</strong>
+            <span>Contact Customer Care for further assistance.</span>
+            <a href="tel:9606015974">Call Customer Care</a>
+          </div>
         </div>
       </section>
 
@@ -506,7 +559,6 @@
         <p data-footer-title="Cookie Preferences">Manage your cookie preferences and choose how INDFLIXS may use optional cookies on your device.</p>
         <p data-footer-title="Terms of Use">Read the terms and conditions that apply when accessing and using INDFLIXS services.</p>
         <p data-footer-title="Contact Us">Contact INDFLIXS customer care at 9606015974.</p>
-        <p data-footer-title="Help Center">Help Center will guide viewers with login, plans, playback, parental lock, and account questions.</p>
       </div>
 
       <section id="avatarSection" class="space-view avatar-create hidden" aria-label="Avatar selection">
@@ -662,7 +714,7 @@
     <strong>INDFLIXS</strong>
   </footer>
 
-  <script src="script.js?v=library-page-01"></script>
+  <script src="script.js?v=help-center-01"></script>
 </body>
 </html>
 
